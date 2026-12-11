@@ -13,7 +13,6 @@ import { saveDataSchema } from "./typeSchema";
 import { BaseCreateOption, DEFAULT_ENGINE_VALUE, DEFAULT_VIEWPORT_VALUE, GroundEdgeData, EngineOption, EngineSnapShot, SaveData, ViewportOption, EffectEdgeData } from "./types";
 import { ContentManager } from "./utils/ContentManager";
 import { EngineError } from "./utils/EngineError";
-import { PerformanceMonitor } from "./utils/PerformanceMonitor";
 import { ScriptManager } from "./utils/ScriptManager";
 import { Vector } from "./utils/Vector";
 import { Viewport } from "./utils/Viewport";
@@ -38,7 +37,7 @@ export class Engine extends EngineBase {
 
   private _isDebugMode: boolean = false;
 
-  private group: string[] = [];
+  private groups: string[][] = [];
 
   private _playBackSpeed: number;
 
@@ -310,7 +309,7 @@ export class Engine extends EngineBase {
 
   public clear(isAll: boolean = false): void {
     this.content.removeAllBodies();
-    this.group = [];
+    this.groups = [];
 
     if(isAll){
       this.content.removeAllEffects();
@@ -424,18 +423,23 @@ export class Engine extends EngineBase {
       this.solveVelocity(entity);
     }
 
-    const velocityDampingEntities: Entity[] = [];
-    this.group = this.group.filter(entityId => {
-      const entity = this.content.getEntity(entityId);
-      if (!entity) return false;
+    for (let i = 0; i < this.groups.length; i++) {
+      const velocityDampingEntities: Entity[] = [];
 
-      velocityDampingEntities.push(entity);
-      return true;
-    });
+      this.groups[i] = this.groups[i].filter(entityId => {
+        const entity = this.content.getEntity(entityId);
+        if (!entity) return false;
 
-    if (velocityDampingEntities.length > 1) {
-      this.solveVelocityDamping(velocityDampingEntities, 0.3);
+        velocityDampingEntities.push(entity);
+        return true;
+      });
+
+      if (velocityDampingEntities.length > 1) {
+        this.solveVelocityDamping(velocityDampingEntities, 0.3);
+      }
     }
+
+    this.groups = this.groups.filter(group => group.length > 0);
 
     for(let i = 0;i < this.content.bodiesCount;i++){
       const body = this.content.bodies[i];
@@ -508,9 +512,11 @@ export class Engine extends EngineBase {
     this.content.removeBody(id);
     this.content.removeGround(id);
     this.content.removeEffect(id);
-    this.group = this.group.filter(entityId =>
-      this.content.getEntity(entityId) !== undefined
-    );
+    this.groups = this.groups
+      .map(group => group.filter(entityId =>
+        this.content.getEntity(entityId) !== undefined
+      ))
+      .filter(group => group.length > 0);
     this.scriptManager.removeMap(id);
     this.scriptManager.clearErrorsByObject(id);
 
@@ -668,17 +674,32 @@ export class Engine extends EngineBase {
   }
 
   public setGroup(entities: Entity[]): void {
-    this.group = [...new Set(entities
+    const entityIds = [...new Set(entities
       .filter(entity => this.content.getEntity(entity.id) === entity)
       .map(entity => entity.id))];
+
+    if (entityIds.length === 0) return;
+
+    const entityIdSet = new Set(entityIds);
+
+    this.groups = this.groups
+      .map(group => group.filter(entityId => !entityIdSet.has(entityId)))
+      .filter(group => group.length > 0);
+
+    this.groups.push(entityIds);
   }
 
   public ungroupVelocityDampingIfContains(entities: Entity[]): boolean {
-    if (!entities.some(entity => this.group.includes(entity.id))) {
-      return false;
-    }
+    const entityIdSet = new Set(entities.map(entity => entity.id));
+    const matchingGroups = this.groups.filter(group =>
+      group.some(entityId => entityIdSet.has(entityId))
+    );
 
-    this.group = [];
+    if (matchingGroups.length === 0) return false;
+
+    this.groups = this.groups.filter(group =>
+      !group.some(entityId => entityIdSet.has(entityId))
+    );
     return true;
   }
 
