@@ -64,8 +64,6 @@ export class Engine extends EngineBase {
 
   private readonly spatial = new SpatialSystem();
 
-  private readonly monitor = new PerformanceMonitor();
-
   private listeners = new Set<() => void>();
 
   private sampleListeners = new Map<(deltaTime: number) => void,{ elapsed: number }>();
@@ -336,8 +334,6 @@ export class Engine extends EngineBase {
   }
 
   public step(): void{
-    const startedAt = this.monitor.begin();
-
     const trackingLimit = this.isDynamicTrackingMode ? this.trackingLimit*this.content.bodiesCount : this.trackingLimit;
 
     this.trackingCount += 1000/this.pps;
@@ -374,9 +370,10 @@ export class Engine extends EngineBase {
     for(let i = 0;i < this.content.entitiesCount;i++){
       const entity = this.content.entities[i];
 
-      for(let j = 0; j < this.content.effects.length; j++){
-        this.monitor.stats.effectChecks++;
-        this.content.effects[j].setEffect(entity, this.deltaTime);
+      const effects = this.spatial.queryEffects(entity);
+
+      for(let j = 0; j < effects.length; j++){
+        effects[j].setEffect(entity, this.deltaTime);
       }
 
       this.updatePosition(entity);
@@ -390,7 +387,6 @@ export class Engine extends EngineBase {
       const grounds = this.spatial.queryGrounds(source);
 
       for (let j = 0; j < grounds.length; j++) {
-        this.monitor.stats.groundChecks++;
         this.solveGroundPosition(source, grounds[j]);
       }
 
@@ -403,7 +399,6 @@ export class Engine extends EngineBase {
 
         if (source.id > target.id) continue;
 
-        this.monitor.stats.collisionChecks++;
         this.solvePosition(source, target);
       }
 
@@ -464,11 +459,6 @@ export class Engine extends EngineBase {
         }
       }
     }
-
-    this.monitor.end(
-      startedAt,
-      this.content.entitiesCount
-    );
   }
 
   public spawn(option: BaseCreateOption): BaseObject {
