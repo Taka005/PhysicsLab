@@ -49,7 +49,7 @@ export abstract class BaseBody extends BaseObject{
 
   public get velocity(): Vector {
     const entityCount = this.entities.length;
-    if (entityCount) return new Vector(0, 0);
+    if (entityCount === 0) return new Vector(0, 0);
     if (entityCount === 1) return new Vector(this.entities[0].velocity.x, this.entities[0].velocity.y);
 
     let sumX = 0;

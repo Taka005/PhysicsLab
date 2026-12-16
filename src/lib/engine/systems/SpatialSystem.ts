@@ -83,29 +83,10 @@ export class SpatialSystem {
         maxX = Math.max(ground.start.x, ground.end.x);
         maxY = Math.max(ground.start.y, ground.end.y);
       }else if(ground instanceof Curve){
-        minX = Math.min(
-          ground.start.x,
-          ground.middle.x,
-          ground.end.x
-        );
-
-        minY = Math.min(
-          ground.start.y,
-          ground.middle.y,
-          ground.end.y
-        );
-
-        maxX = Math.max(
-          ground.start.x,
-          ground.middle.x,
-          ground.end.x
-        );
-
-        maxY = Math.max(
-          ground.start.y,
-          ground.middle.y,
-          ground.end.y
-        );
+        minX = ground.center.x - ground.radius;
+        minY = ground.center.y - ground.radius;
+        maxX = ground.center.x + ground.radius;
+        maxY = ground.center.y + ground.radius;
       }else{
         continue;
       }

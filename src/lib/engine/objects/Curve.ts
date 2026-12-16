@@ -89,7 +89,7 @@ export class Curve extends BaseGround {
     const distance = Math.sqrt(diffX * diffX + diffY * diffY);
     if(distance === 0) return this._start;
 
-    const crossAngle = normalizeAngle(Math.atan2(diffY, diffY));
+    const crossAngle = normalizeAngle(Math.atan2(diffY, diffX));
 
     if(!Curve.IsAngleBetween(crossAngle, this.startAngle, this.endAngle, this.isClockwise)){
       const dsx = this._start.x - position.x;
@@ -101,7 +101,7 @@ export class Curve extends BaseGround {
     }
 
     const scale = this.radius / distance;
-    return new Vector(this.center.x + diffX * scale, this.center.y + diffX * scale);
+    return new Vector(this.center.x + diffX * scale, this.center.y + diffY * scale);
   }
 
   public override equals(target: BaseGround): boolean {
