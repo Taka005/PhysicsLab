@@ -37,8 +37,6 @@ export class Engine extends EngineBase {
 
   private _isDebugMode: boolean = false;
 
-  private groups: string[][] = [];
-
   private _playBackSpeed: number;
 
   private _trackingInterval: number;
@@ -309,7 +307,6 @@ export class Engine extends EngineBase {
 
   public clear(isAll: boolean = false): void {
     this.content.removeAllBodies();
-    this.groups = [];
 
     if(isAll){
       this.content.removeAllEffects();
@@ -435,33 +432,6 @@ export class Engine extends EngineBase {
       this.solveVelocity(entity);
     }
 
-    if (this.groups.length > 0) {
-      let writeG = 0;
-      const velocityDampingEntities: Entity[] = [];
-      for (let i = 0; i < this.groups.length; i++) {
-        const group = this.groups[i];
-        velocityDampingEntities.length = 0;
-        let writeE = 0;
-        for (let j = 0; j < group.length; j++) {
-          const entityId = group[j];
-          const entity = this.content.getEntity(entityId);
-          if (entity) {
-            group[writeE++] = entityId;
-            velocityDampingEntities.push(entity);
-          }
-        }
-        group.length = writeE;
-
-        if (velocityDampingEntities.length > 1) {
-          this.solveVelocityDamping(velocityDampingEntities, 0.3);
-        }
-        if (writeE > 0) {
-          this.groups[writeG++] = group;
-        }
-      }
-      this.groups.length = writeG;
-    }
-
     const worldSize = this.worldSize;
     const bodies = this.content.bodies;
     let outOfBoundsIds: string[] | null = null;
@@ -557,24 +527,6 @@ export class Engine extends EngineBase {
     const idSet = new Set(ids);
     this.content.removeBodiesBatch(idSet);
 
-    if (this.groups.length > 0) {
-      let writeG = 0;
-      for (let i = 0; i < this.groups.length; i++) {
-        const group = this.groups[i];
-        let writeE = 0;
-        for (let j = 0; j < group.length; j++) {
-          if (this.content.getEntity(group[j]) !== undefined) {
-            group[writeE++] = group[j];
-          }
-        }
-        group.length = writeE;
-        if (writeE > 0) {
-          this.groups[writeG++] = group;
-        }
-      }
-      this.groups.length = writeG;
-    }
-
     for (let i = 0; i < ids.length; i++) {
       const id = ids[i];
       this.scriptManager.removeMap(id);
@@ -588,11 +540,6 @@ export class Engine extends EngineBase {
     this.content.removeBody(id);
     this.content.removeGround(id);
     this.content.removeEffect(id);
-    this.groups = this.groups
-      .map(group => group.filter(entityId =>
-        this.content.getEntity(entityId) !== undefined
-      ))
-      .filter(group => group.length > 0);
     this.scriptManager.removeMap(id);
     this.scriptManager.clearErrorsByObject(id);
 
@@ -747,36 +694,6 @@ export class Engine extends EngineBase {
     }
 
     return entities;
-  }
-
-  public setGroup(entities: Entity[]): void {
-    const entityIds = [...new Set(entities
-      .filter(entity => this.content.getEntity(entity.id) === entity)
-      .map(entity => entity.id))];
-
-    if (entityIds.length === 0) return;
-
-    const entityIdSet = new Set(entityIds);
-
-    this.groups = this.groups
-      .map(group => group.filter(entityId => !entityIdSet.has(entityId)))
-      .filter(group => group.length > 0);
-
-    this.groups.push(entityIds);
-  }
-
-  public ungroupVelocityDampingIfContains(entities: Entity[]): boolean {
-    const entityIdSet = new Set(entities.map(entity => entity.id));
-    const matchingGroups = this.groups.filter(group =>
-      group.some(entityId => entityIdSet.has(entityId))
-    );
-
-    if (matchingGroups.length === 0) return false;
-
-    this.groups = this.groups.filter(group =>
-      !group.some(entityId => entityIdSet.has(entityId))
-    );
-    return true;
   }
 
   public getGroundsAt(target: Vector): BaseGround[]{
