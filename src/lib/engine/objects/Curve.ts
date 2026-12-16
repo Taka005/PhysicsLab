@@ -31,9 +31,7 @@ export class Curve extends BaseGround {
   public set start(value: Vector){
     this._start = value;
 
-    this.center = this.calcCenter();
-    this.radius = Vector.distance(this.start,this.center);
-    this.updateArcCache();
+    this.refresh();
   }
 
   public get middle(): Vector{
@@ -43,9 +41,7 @@ export class Curve extends BaseGround {
   public set middle(value: Vector){
     this._middle = value;
 
-    this.center = this.calcCenter();
-    this.radius = Vector.distance(this.start,this.center);
-    this.updateArcCache();
+    this.refresh();
   }
 
   public get end(): Vector{
@@ -55,9 +51,7 @@ export class Curve extends BaseGround {
   public set end(value: Vector){
     this._end = value;
 
-    this.center = this.calcCenter();
-    this.radius = Vector.distance(this.start,this.center);
-    this.updateArcCache();
+    this.refresh();
   }
 
   private calcCenter(): Vector{
@@ -80,6 +74,12 @@ export class Curve extends BaseGround {
     this.isClockwise = (startAngle > endAngle)
       ? (midAngle > startAngle || midAngle < endAngle)
       : (midAngle > startAngle && midAngle < endAngle);
+  }
+
+  public refresh(): void{
+    this.center = this.calcCenter();
+    this.radius = Vector.distance(this.start,this.center);
+    this.updateArcCache();
   }
 
   public override solvePosition(position: Vector): Vector {
