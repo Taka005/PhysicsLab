@@ -114,7 +114,7 @@ export class EngineBase{
 
     const diffX = crossX - entity.position.x;
     const diffY = crossY - entity.position.y;
-    const minDist = entity.radius + ground.width * 0.5;
+    const minDist = entity.radius + ground.width / 2;
     const distanceSquared = diffX * diffX + diffY * diffY;
     if(distanceSquared > minDist * minDist) return;
 

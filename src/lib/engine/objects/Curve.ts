@@ -96,6 +96,7 @@ export class Curve extends BaseGround {
       const dsy = this._start.y - position.y;
       const dex = this._end.x - position.x;
       const dey = this._end.y - position.y;
+
       return (dsx * dsx + dsy * dsy < dex * dex + dey * dey) ? this._start : this._end;
     }
 

@@ -19,15 +19,15 @@ export class Booster extends BaseEffect{
   public override setEffect(target: Entity, deltaTime: number): void {
     if(target.mass === 0) return;
 
-    const cx = (this.start.x + this.end.x) * 0.5;
-    const halfW = Math.abs(this.start.x - this.end.x) * 0.5;
-    const dx = target.position.x - cx;
-    if (dx >= halfW || dx <= -halfW) return;
+    const centerX = (this.start.x + this.end.x) / 2;
+    const halfWidth = Math.abs(this.start.x - this.end.x) / 2;
+    const diffX = target.position.x - centerX;
+    if (diffX >= halfWidth || diffX <= -halfWidth) return;
 
-    const cy = (this.start.y + this.end.y) * 0.5;
-    const halfH = Math.abs(this.start.y - this.end.y) * 0.5;
-    const dy = target.position.y - cy;
-    if (dy >= halfH || dy <= -halfH) return;
+    const centerY = (this.start.y + this.end.y) / 2;
+    const halfHight = Math.abs(this.start.y - this.end.y) / 2;
+    const diffY = target.position.y - centerY;
+    if (diffY >= halfHight || diffY <= -halfHight) return;
 
     target.velocity.x += this.velocity.x * deltaTime;
     target.velocity.y += this.velocity.y * deltaTime;

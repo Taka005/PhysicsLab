@@ -372,7 +372,8 @@ export class Engine extends EngineBase {
     if (hasGrounds) {
       this.spatial.rebuildGrounds(this.content.grounds);
     }
-    if (hasEffects) {
+
+    if(hasEffects) {
       this.spatial.rebuildEffects(this.content.effects);
     }
 
@@ -435,29 +436,11 @@ export class Engine extends EngineBase {
     let outOfBoundsIds: string[] | null = null;
     for(let i = 0; i < bodies.length; i++){
       const body = bodies[i];
-      const entities = body.entities;
-      const entityCount = entities.length;
-      if (entityCount === 0) continue;
 
-      let bx: number;
-      let by: number;
-      if (entityCount === 1) {
-        bx = entities[0].position.x;
-        by = entities[0].position.y;
-      } else {
-        let sx = 0;
-        let sy = 0;
-
-        for (let j = 0; j < entityCount; j++) {
-          sx += entities[j].position.x;
-          sy += entities[j].position.y;
-        }
-
-        bx = sx / entityCount;
-        by = sy / entityCount;
-      }
-
-      if(bx >= this.worldSize || bx <= -this.worldSize || by >= this.worldSize || by <= -this.worldSize){
+      if(
+        Math.abs(body.position.x) >= this.worldSize||
+        Math.abs(body.position.y) >= this.worldSize
+      ){
         if(outOfBoundsIds === null){
           outOfBoundsIds = [body.id];
         }else{

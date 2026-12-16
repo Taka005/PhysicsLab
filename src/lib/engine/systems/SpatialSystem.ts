@@ -24,7 +24,7 @@ export class SpatialSystem {
   public rebuildEntities(entities: Entity[]): void{
     let maxRadius = 16;
     for (let i = 0; i < entities.length; i++) {
-      const r = entities[i].diameter * 0.5;
+      const r = entities[i].diameter / 2;
       if (r > maxRadius) maxRadius = r;
     }
 
@@ -37,7 +37,7 @@ export class SpatialSystem {
 
     for(let i = 0; i < entities.length; i++){
       const entity = entities[i];
-      const r = entity.diameter * 0.5;
+      const r = entity.diameter / 2;
       const p = entity.position;
 
       this.entityGrid.insert(
@@ -125,15 +125,16 @@ export class SpatialSystem {
   public rebuildEffects(effects: BaseEffect[]): void{
     const len = effects.length;
     let sig = len * 131;
+
     for (let i = 0; i < len; i++) {
-      const e = effects[i];
-      if (e instanceof Booster) {
-        sig = sig * 1.000001 + e.start.x * 3 + e.start.y * 5 + e.end.x * 7 + e.end.y * 11;
+      const effect = effects[i];
+      if (effect instanceof Booster) {
+        sig = sig * 1.000001 + effect.start.x * 3 + effect.start.y * 5 + effect.end.x * 7 + effect.end.y * 11;
       }
     }
-    if (len === this.lastEffectCount && sig === this.lastEffectSignature) {
-      return;
-    }
+
+    if (len === this.lastEffectCount && sig === this.lastEffectSignature) return;
+
     this.lastEffectCount = len;
     this.lastEffectSignature = sig;
 
@@ -156,7 +157,7 @@ export class SpatialSystem {
 
   public queryEntities(entity: Entity): Entity[]{
     const p = entity.position;
-    const r = entity.diameter * 0.5;
+    const r = entity.diameter / 2;
 
     this.entityGrid.query(
       p.x - r,
@@ -171,7 +172,7 @@ export class SpatialSystem {
 
   public queryGrounds(entity: Entity): BaseGround[]{
     const p = entity.position;
-    const r = entity.diameter * 0.5;
+    const r = entity.diameter / 2;
 
     this.groundGrid.query(
       p.x - r,
@@ -186,7 +187,7 @@ export class SpatialSystem {
 
   public queryEffects(entity: Entity): BaseEffect[]{
     const p = entity.position;
-    const r = entity.diameter * 0.5;
+    const r = entity.diameter / 2;
 
     this.effectGrid.query(
       p.x - r,
