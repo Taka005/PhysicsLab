@@ -8,6 +8,7 @@ import { Circle } from "./objects/Circle";
 import { Curve } from "./objects/Curve";
 import { Entity } from "./objects/Entity";
 import { Line } from "./objects/Line";
+import { FastPhysicsSolver } from "./systems/FastPhysicsSolver";
 import { SpatialSystem } from "./systems/SpatialSystem";
 import { saveDataSchema } from "./typeSchema";
 import { BaseCreateOption, DEFAULT_ENGINE_VALUE, DEFAULT_VIEWPORT_VALUE, GroundEdgeData, EngineOption, EngineSnapShot, SaveData, ViewportOption, EffectEdgeData } from "./types";
@@ -62,6 +63,8 @@ export class Engine extends EngineBase {
   public readonly scriptManager: ScriptManager = new ScriptManager(this);
 
   private readonly spatial = new SpatialSystem();
+
+  private readonly fastSolver = new FastPhysicsSolver();
 
   private listeners = new Set<() => void>();
 
@@ -333,24 +336,28 @@ export class Engine extends EngineBase {
   }
 
   public step(): void{
-    const trackingLimit = this.isDynamicTrackingMode ? this.trackingLimit*this.content.bodiesCount : this.trackingLimit;
+    if (this.isTrackingMode) {
+      const trackingLimit = this.isDynamicTrackingMode ? this.trackingLimit * this.content.bodiesCount : this.trackingLimit;
 
-    this.trackingCount += 1000/this.pps;
+      this.trackingCount += 1000 / this.pps;
 
-    if(this.trackingCount >= this.trackingInterval){
-      if(trackingLimit <= 0){
-        this.content.removeAllTrackBodies();
-      }else{
-        for(let i = 0;i < this.content.bodiesCount;i++){
-          const body = this.content.bodies[i];
+      if (this.trackingCount >= this.trackingInterval) {
+        if (trackingLimit <= 0) {
+          this.content.removeAllTrackBodies();
+        } else {
+          const bodies = this.content.bodies;
+          const startIdx = bodies.length > trackingLimit ? bodies.length - trackingLimit : 0;
+          for (let i = startIdx; i < bodies.length; i++) {
+            const body = bodies[i];
 
-          if(!body.isStop){
-            this.content.addTrackBody(body.clone());
+            if (!body.isStop) {
+              this.content.addTrackBody(body.clone());
+            }
           }
         }
-      }
 
-      this.trackingCount %= this.trackingInterval;
+        this.trackingCount %= this.trackingInterval;
+      }
     }
 
     if(!this.isDisabledScript){
@@ -363,93 +370,49 @@ export class Engine extends EngineBase {
       }
     }
 
-    this.spatial.rebuildGrounds(this.content.grounds);
-    this.spatial.rebuildEffects(this.content.effects);
+    this.fastSolver.step(
+      this.content.entities,
+      this.content.grounds,
+      this.content.effects,
+      this.groups,
+      this.pps,
+      this.gravity,
+      this.friction
+    );
 
-    for(let i = 0;i < this.content.entitiesCount;i++){
-      const entity = this.content.entities[i];
+    const worldSize = this.worldSize;
+    const bodies = this.content.bodies;
+    let outOfBoundsIds: string[] | null = null;
+    for (let i = 0; i < bodies.length; i++) {
+      const body = bodies[i];
+      const ents = body.entities;
+      const eLen = ents.length;
+      if (eLen === 0) continue;
 
-      const effects = this.spatial.queryEffects(entity);
-
-      for(let j = 0; j < effects.length; j++){
-        effects[j].setEffect(entity, this.deltaTime);
-      }
-
-      this.updatePosition(entity);
-    }
-
-    this.spatial.rebuildEntities(this.content.entities);
-
-    for (let i = 0; i < this.content.entitiesCount; i++) {
-      const source = this.content.entities[i];
-
-      const grounds = this.spatial.queryGrounds(source);
-
-      for (let j = 0; j < grounds.length; j++) {
-        this.solveGroundPosition(source, grounds[j]);
-      }
-
-      const targets = this.spatial.queryEntities(source);
-
-      for (let j = 0; j < targets.length; j++) {
-        const target = targets[j];
-
-        if (source === target) continue;
-
-        if (source.id > target.id) continue;
-
-        this.solvePosition(source, target);
-      }
-
-      for (let j = 0; j < source.connection.targets.length; j++) {
-        const targetData = source.connection.targets[j];
-
-        const target = this.content.getEntity(
-          targetData.entityId
-        );
-
-        if (target == null) {
-          source.connection.remove(targetData.entityId);
-        } else {
-          this.solveConnection(source, target, targetData);
+      let bx: number;
+      let by: number;
+      if (eLen === 1) {
+        bx = ents[0].position.x;
+        by = ents[0].position.y;
+      } else {
+        let sx = 0;
+        let sy = 0;
+        for (let j = 0; j < eLen; j++) {
+          sx += ents[j].position.x;
+          sy += ents[j].position.y;
         }
+        bx = sx / eLen;
+        by = sy / eLen;
+      }
+
+      if (bx >= worldSize || bx <= -worldSize || by >= worldSize || by <= -worldSize) {
+        if (outOfBoundsIds === null) outOfBoundsIds = [body.id];
+        else outOfBoundsIds.push(body.id);
       }
     }
 
-    for(let i = 0;i < this.content.entitiesCount;i++){
-      const entity = this.content.entities[i];
-
-      this.updateVelocity(entity);
-      this.solveVelocity(entity);
-    }
-
-    for (let i = 0; i < this.groups.length; i++) {
-      const velocityDampingEntities: Entity[] = [];
-
-      this.groups[i] = this.groups[i].filter(entityId => {
-        const entity = this.content.getEntity(entityId);
-        if (!entity) return false;
-
-        velocityDampingEntities.push(entity);
-        return true;
-      });
-
-      if (velocityDampingEntities.length > 1) {
-        this.solveVelocityDamping(velocityDampingEntities, 0.3);
-      }
-    }
-
-    this.groups = this.groups.filter(group => group.length > 0);
-
-    for(let i = 0;i < this.content.bodiesCount;i++){
-      const body = this.content.bodies[i];
-
-      if(
-        Math.abs(body.position.x) >= this.worldSize||
-        Math.abs(body.position.y) >= this.worldSize
-      ){
-        this.deSpawn(body.id);
-      }
+    if (outOfBoundsIds !== null) {
+      this.deSpawnBodiesBatch(outOfBoundsIds);
     }
 
     if (this.sampleListeners.size > 0) {
@@ -506,6 +469,37 @@ export class Engine extends EngineBase {
     }
 
     throw new EngineError("存在しないオブジェクトタイプです");
+  }
+
+  private deSpawnBodiesBatch(ids: string[]): void {
+    const idSet = new Set(ids);
+    this.content.removeBodiesBatch(idSet);
+
+    if (this.groups.length > 0) {
+      let writeG = 0;
+      for (let i = 0; i < this.groups.length; i++) {
+        const group = this.groups[i];
+        let writeE = 0;
+        for (let j = 0; j < group.length; j++) {
+          if (this.content.getEntity(group[j]) !== undefined) {
+            group[writeE++] = group[j];
+          }
+        }
+        group.length = writeE;
+        if (writeE > 0) {
+          this.groups[writeG++] = group;
+        }
+      }
+      this.groups.length = writeG;
+    }
+
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      this.scriptManager.removeMap(id);
+      this.scriptManager.clearErrorsByObject(id);
+    }
+
+    this.notify();
   }
 
   public deSpawn(id: string): void {

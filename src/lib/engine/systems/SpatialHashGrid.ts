@@ -2,7 +2,7 @@
 export class SpatialHashGrid<T extends object> {
   public readonly cellSize: number;
 
-  private readonly cells = new Map<string, T[]>();
+  private readonly cells = new Map<number, T[]>();
 
   private readonly queryStamps = new WeakMap<T, number>();
 
@@ -19,8 +19,8 @@ export class SpatialHashGrid<T extends object> {
     this.inverseCellSize = 1 / cellSize;
   }
 
-  private getKey(x: number, y: number): string{
-    return `${x},${y}`;
+  private getKey(x: number, y: number): number{
+    return (x + 0x2000000) * 0x4000000 + (y + 0x2000000);
   }
 
   public clear(): void{

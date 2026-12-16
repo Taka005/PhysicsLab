@@ -21,12 +21,19 @@ export abstract class BaseBody extends BaseObject{
   }
 
   public get position(): Vector {
-    if (this.entities.length === 0) return new Vector(0, 0);
+    const len = this.entities.length;
+    if (len === 0) return new Vector(0, 0);
+    if (len === 1) return new Vector(this.entities[0].position.x, this.entities[0].position.y);
 
-    const averageX = this.entities.reduce((sum, entity) => sum + entity.position.x, 0) / this.entities.length;
-    const averageY = this.entities.reduce((sum, entity) => sum + entity.position.y, 0) / this.entities.length;
+    let sumX = 0;
+    let sumY = 0;
+    for (let i = 0; i < len; i++) {
+      const p = this.entities[i].position;
+      sumX += p.x;
+      sumY += p.y;
+    }
 
-    return new Vector(averageX, averageY);
+    return new Vector(sumX / len, sumY / len);
   }
 
   public set position(value: Vector) {
@@ -41,12 +48,19 @@ export abstract class BaseBody extends BaseObject{
   }
 
   public get velocity(): Vector {
-    if (this.entities.length === 0) return new Vector(0, 0);
+    const len = this.entities.length;
+    if (len === 0) return new Vector(0, 0);
+    if (len === 1) return new Vector(this.entities[0].velocity.x, this.entities[0].velocity.y);
 
-    const averageX = this.entities.reduce((sum, entity) => sum + entity.velocity.x, 0) / this.entities.length;
-    const averageY = this.entities.reduce((sum, entity) => sum + entity.velocity.y, 0) / this.entities.length;
+    let sumX = 0;
+    let sumY = 0;
+    for (let i = 0; i < len; i++) {
+      const v = this.entities[i].velocity;
+      sumX += v.x;
+      sumY += v.y;
+    }
 
-    return new Vector(averageX, averageY);
+    return new Vector(sumX / len, sumY / len);
   }
 
   public set velocity(value: Vector) {

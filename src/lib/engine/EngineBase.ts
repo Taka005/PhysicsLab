@@ -8,8 +8,10 @@ export class EngineBase{
   public _pps: number;
   public _gravity: number;
   public _friction: number;
-  public readonly CORRECTION_NUMBER: number = 0.00000001;
-  public readonly FRICTION_STRENGTH: number = 0.1;
+  public static readonly DEFAULT_CORRECTION_NUMBER: number = 0.00000001;
+  public static readonly DEFAULT_FRICTION_STRENGTH: number = 0.1;
+  public readonly CORRECTION_NUMBER: number = EngineBase.DEFAULT_CORRECTION_NUMBER;
+  public readonly FRICTION_STRENGTH: number = EngineBase.DEFAULT_FRICTION_STRENGTH;
   private onChanged: () => void;
 
   constructor(option: EngineBaseOption,onChanged: () => void){
