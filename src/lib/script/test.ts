@@ -30,6 +30,8 @@ update {
       obj.start.y += t;
       obj.end.y += t;
 
+      obj.refresh(123,123);
+
       if(obj.start.y > 480){
         flag = false;
       }

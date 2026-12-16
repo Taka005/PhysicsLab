@@ -42,7 +42,10 @@ class ScriptParser extends CstParser {
   public statement = this.RULE("statement", () => {
     this.OR([
       { ALT: () => this.SUBRULE(this.ifStatement) },
-      { ALT: () => this.SUBRULE(this.functionCallStatement) },
+      {
+        GATE: () => this.isFunctionCallAhead(),
+        ALT: () => this.SUBRULE(this.functionCallStatement),
+      },
       { ALT: () => this.SUBRULE(this.assignmentStatement) },
     ]);
   });
@@ -160,6 +163,7 @@ class ScriptParser extends CstParser {
   public primary = this.RULE("primary", () => {
     this.OR([
       {
+        GATE: () => this.isFunctionCallAhead(),
         ALT: () => this.SUBRULE(this.functionCall),
       },
       {
@@ -206,7 +210,7 @@ class ScriptParser extends CstParser {
   });
 
   public functionCall = this.RULE("functionCall", () => {
-    this.CONSUME(Identifier, { LABEL: "name" });
+    this.SUBRULE(this.variableName, { LABEL: "name" });
     this.CONSUME(LParen);
 
     this.OPTION(() => {
@@ -240,6 +244,20 @@ class ScriptParser extends CstParser {
       this.CONSUME2(Identifier, { LABEL: "parts" });
     });
   });
+
+  private isFunctionCallAhead(): boolean {
+    let offset = 1;
+    if (this.LA(offset).tokenType !== Identifier) return false;
+
+    offset++;
+    while (this.LA(offset).tokenType === Dot) {
+      offset++;
+      if (this.LA(offset).tokenType !== Identifier) return false;
+      offset++;
+    }
+
+    return this.LA(offset).tokenType === LParen;
+  }
 
   public constructor() {
     super(allTokens, {

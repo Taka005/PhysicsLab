@@ -288,17 +288,18 @@ class AstVisitor extends BaseCstVisitor {
   }
 
   public functionCall(ctx: CstContext): FunctionCallNode {
-    const name = this.getTokens(ctx, "name")[0];
+    const nameNode = this.getNodes(ctx, "name")[0];
 
-    if (!name) {
+    if (!nameNode) {
       throw new Error("functionCallにnameがありません");
     }
 
+    const name = this.visitNode<string>(nameNode);
     const expressionList = this.getNodes(ctx, "expressionList")[0];
 
     return {
       type: "FunctionCall",
-      name: name.image,
+      name,
       arguments: expressionList
         ? this.visitNode<ExpressionNode[]>(expressionList)
         : [],
