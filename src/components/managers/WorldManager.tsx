@@ -96,7 +96,7 @@ export default function WorldManagerPanel() {
     try {
       const response = await fetch(`/preset/${index + 1}.json`);
       if (!response.ok) {
-        throw new Error(`ファイルの取得に失敗しました (ステータス: ${response.status})`);
+        throw new Error("ファイルの取得に失敗しました");
       }
 
       const data = await response.text();

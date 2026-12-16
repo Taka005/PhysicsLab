@@ -1,7 +1,6 @@
 import ControlPanel from "@/components/ControlPanel";
 import PhysicsCanvas from "@/components/PhysicsCanvas";
 import { EngineProvider } from "@/context/EngineContext";
-import { ProtractorProvider } from "@/context/ProtractorContext";
 import { SpawnProvider } from "@/context/SpawnContext";
 import { ToolModeProvider } from "@/context/ToolModeContext";
 import { ConnectionProvider } from "@/context/ConnectionContext";
@@ -20,15 +19,13 @@ export default function Page() {
             <EditProvider>
               <FillProvider>
                 <ConnectionProvider>
-                  <ProtractorProvider>
-                    <AnalysisProvider>
-                      <CanvasExportProvider>
-                        <PhysicsCanvas/>
-                        <ControlPanel/>
-                        <WelcomePopup/>
-                      </CanvasExportProvider>
-                    </AnalysisProvider>
-                  </ProtractorProvider>
+                  <AnalysisProvider>
+                    <CanvasExportProvider>
+                      <PhysicsCanvas/>
+                      <ControlPanel/>
+                      <WelcomePopup/>
+                    </CanvasExportProvider>
+                  </AnalysisProvider>
                 </ConnectionProvider>
               </FillProvider>
             </EditProvider>

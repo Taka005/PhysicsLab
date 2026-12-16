@@ -16,8 +16,6 @@ import { useEditMode } from "@/hooks/modes/useEditMode";
 import { useFillMode } from "@/hooks/modes/useFillMode";
 import { BaseBody, Vector } from "@/lib/engine";
 import { useEngineState } from "@/hooks/useEngineState";
-import { useProtractor } from "@/context/ProtractorContext";
-import ProtractorOverlay from "./ProtractorOverlay";
 import StatsPanel from "./debug/StatsPanel";
 import ObjectInfo from "./debug/ObjectInfo";
 import { useAnalysis } from "@/context/AnalysisContext";
@@ -48,7 +46,6 @@ export default function PhysicsCanvas() {
   const connectMode = useConnectMode(engine);
   const disconnectMode = useDisconnectMode(engine);
   const { mode } = useToolMode();
-  const { isProtractorVisible } = useProtractor();
   const { selectedBodyId, setSelectedBodyId } = useAnalysis();
   const { setExporter, setGifRecorder } = useCanvasExport();
 
@@ -248,7 +245,6 @@ export default function PhysicsCanvas() {
           }}
         />
       )}
-      <ProtractorOverlay visible={isProtractorVisible} />
       {bodyContextMenu && (
         <div
           role="menu"

@@ -8,7 +8,6 @@ import ToggleSwitch from "../ui/ToggleSwitch";
 import SliderField from "../ui/SliderField";
 import { useSpawnState } from "@/context/SpawnContext";
 import { useConnectionState } from "@/context/ConnectionContext";
-import { useProtractor } from "@/context/ProtractorContext";
 import { useCanvasExport } from "@/context/CanvasExportContext";
 
 type SettingPanelProps = {
@@ -21,7 +20,6 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
   const state = useEngineState();
   const { updateSpawnConfig } = useSpawnState();
   const { updateConnectionConfig } = useConnectionState();
-  const { isProtractorVisible, setIsProtractorVisible } = useProtractor();
   const { exporter, gifRecorder } = useCanvasExport();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recordingControllerRef = useRef<AbortController | null>(null);
@@ -249,14 +247,6 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
                 onChange={(checked) => {
                   engine.viewport.isDisplayEdge = checked;
                 }}
-              />
-            </div>
-            <div className="flex-1 gap-2">
-              <ToggleSwitch
-                label="角度計を表示"
-                help="キャンバスに角度計を表示します。中央のハンドルをドラッグして位置を移動できます"
-                checked={isProtractorVisible}
-                onChange={setIsProtractorVisible}
               />
             </div>
             <div className="flex-1 gap-2">

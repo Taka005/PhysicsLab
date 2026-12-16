@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function Page() {
+export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center overflow-hidden bg-gray-100 px-6 py-16 text-gray-900">
       <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm sm:px-12 sm:py-20">
