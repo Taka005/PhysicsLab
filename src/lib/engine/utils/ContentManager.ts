@@ -48,7 +48,7 @@ export class ContentManager {
   }
 
   public get entitiesCount(): number {
-    return this.entities.length;
+    return this.entitiesById.size;
   }
 
   public get entities(): Entity[] {
@@ -143,7 +143,12 @@ export class ContentManager {
     this.bodiesById.set(body.id, body);
     this.addEntitiesToMap(body);
 
-    this.cacheEntities = null;
+    if (this.cacheEntities !== null) {
+      const ents = body.entities;
+      for (let i = 0; i < ents.length; i++) {
+        this.cacheEntities.push(ents[i]);
+      }
+    }
     this.cacheObjects = null;
   }
 
@@ -178,25 +183,80 @@ export class ContentManager {
   }
 
   public removeBody(id: string): void {
-    this.bodies = this.bodies.filter(body => body.id !== id);
+    const body = this.bodiesById.get(id);
+    if (!body) return;
 
-    this.buildBodiesById();
-    this.buildEntitiesById();
+    this.bodiesById.delete(id);
+    for (let i = 0; i < body.entities.length; i++) {
+      this.entitiesById.delete(body.entities[i].id);
+    }
+
+    const idx = this.bodies.indexOf(body);
+    if (idx !== -1) {
+      const last = this.bodies.length - 1;
+      if (idx !== last) {
+        this.bodies[idx] = this.bodies[last];
+      }
+      this.bodies.pop();
+    }
+
+    this.cacheEntities = null;
+    this.cacheObjects = null;
+  }
+
+  public removeBodiesBatch(ids: Set<string>): void {
+    if (ids.size === 0) return;
+
+    let write = 0;
+    const bodies = this.bodies;
+    for (let i = 0; i < bodies.length; i++) {
+      const body = bodies[i];
+      if (ids.has(body.id)) {
+        this.bodiesById.delete(body.id);
+        for (let j = 0; j < body.entities.length; j++) {
+          this.entitiesById.delete(body.entities[j].id);
+        }
+      } else {
+        bodies[write++] = body;
+      }
+    }
+    bodies.length = write;
+
     this.cacheEntities = null;
     this.cacheObjects = null;
   }
 
   public removeGround(id: string): void {
-    this.grounds = this.grounds.filter(ground => ground.id !== id);
+    const ground = this.groundsById.get(id);
+    if (!ground) return;
 
-    this.buildGroundsById();
+    this.groundsById.delete(id);
+    const idx = this.grounds.indexOf(ground);
+    if (idx !== -1) {
+      const last = this.grounds.length - 1;
+      if (idx !== last) {
+        this.grounds[idx] = this.grounds[last];
+      }
+      this.grounds.pop();
+    }
+
     this.cacheObjects = null;
   }
 
   public removeEffect(id: string): void {
-    this.effects = this.effects.filter(effect => effect.id !== id);
+    const effect = this.effectsById.get(id);
+    if (!effect) return;
 
-    this.buildEffectsById();
+    this.effectsById.delete(id);
+    const idx = this.effects.indexOf(effect);
+    if (idx !== -1) {
+      const last = this.effects.length - 1;
+      if (idx !== last) {
+        this.effects[idx] = this.effects[last];
+      }
+      this.effects.pop();
+    }
+
     this.cacheObjects = null;
   }
 

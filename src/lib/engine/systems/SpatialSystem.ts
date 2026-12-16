@@ -16,12 +16,28 @@ export class SpatialSystem {
   private groundCandidates: BaseGround[] = [];
   private effectCandidates: BaseEffect[] = [];
 
+  private lastGroundCount = -1;
+  private lastGroundSignature = 0;
+  private lastEffectCount = -1;
+  private lastEffectSignature = 0;
+
   public rebuildEntities(entities: Entity[]): void{
-    this.entityGrid.clear();
+    let maxRadius = 16;
+    for (let i = 0; i < entities.length; i++) {
+      const r = entities[i].diameter * 0.5;
+      if (r > maxRadius) maxRadius = r;
+    }
+
+    const desiredCellSize = Math.max(32, Math.ceil((maxRadius * 2) / 16) * 16);
+    if (desiredCellSize !== this.entityGrid.cellSize) {
+      this.entityGrid.setCellSize(desiredCellSize);
+    } else {
+      this.entityGrid.clear();
+    }
 
     for(let i = 0; i < entities.length; i++){
       const entity = entities[i];
-      const r = entity.radius;
+      const r = entity.diameter * 0.5;
       const p = entity.position;
 
       this.entityGrid.insert(
@@ -35,9 +51,25 @@ export class SpatialSystem {
   }
 
   public rebuildGrounds(grounds: BaseGround[]): void{
+    const len = grounds.length;
+    let sig = len * 131;
+    for (let i = 0; i < len; i++) {
+      const g = grounds[i];
+      if (g instanceof Line) {
+        sig = sig * 1.000001 + g.start.x * 3 + g.start.y * 5 + g.end.x * 7 + g.end.y * 11 + g.width * 13;
+      } else if (g instanceof Curve) {
+        sig = sig * 1.000001 + g.start.x * 3 + g.start.y * 5 + g.middle.x * 7 + g.middle.y * 11 + g.end.x * 13 + g.end.y * 17 + g.width * 19;
+      }
+    }
+    if (len === this.lastGroundCount && sig === this.lastGroundSignature) {
+      return;
+    }
+    this.lastGroundCount = len;
+    this.lastGroundSignature = sig;
+
     this.groundGrid.clear();
 
-    for(let i = 0; i < grounds.length; i++){
+    for(let i = 0; i < len; i++){
       const ground = grounds[i];
 
       let minX: number;
@@ -91,9 +123,23 @@ export class SpatialSystem {
   }
 
   public rebuildEffects(effects: BaseEffect[]): void{
+    const len = effects.length;
+    let sig = len * 131;
+    for (let i = 0; i < len; i++) {
+      const e = effects[i];
+      if (e instanceof Booster) {
+        sig = sig * 1.000001 + e.start.x * 3 + e.start.y * 5 + e.end.x * 7 + e.end.y * 11;
+      }
+    }
+    if (len === this.lastEffectCount && sig === this.lastEffectSignature) {
+      return;
+    }
+    this.lastEffectCount = len;
+    this.lastEffectSignature = sig;
+
     this.effectGrid.clear();
 
-    for (let i = 0; i < effects.length; i++) {
+    for (let i = 0; i < len; i++) {
       const effect = effects[i];
 
       if (!(effect instanceof Booster)) continue;
@@ -110,7 +156,7 @@ export class SpatialSystem {
 
   public queryEntities(entity: Entity): Entity[]{
     const p = entity.position;
-    const r = entity.radius;
+    const r = entity.diameter * 0.5;
 
     this.entityGrid.query(
       p.x - r,
@@ -125,7 +171,7 @@ export class SpatialSystem {
 
   public queryGrounds(entity: Entity): BaseGround[]{
     const p = entity.position;
-    const r = entity.radius;
+    const r = entity.diameter * 0.5;
 
     this.groundGrid.query(
       p.x - r,
@@ -140,7 +186,7 @@ export class SpatialSystem {
 
   public queryEffects(entity: Entity): BaseEffect[]{
     const p = entity.position;
-    const r = entity.radius;
+    const r = entity.diameter * 0.5;
 
     this.effectGrid.query(
       p.x - r,

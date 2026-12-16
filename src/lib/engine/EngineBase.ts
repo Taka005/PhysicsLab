@@ -1,6 +1,7 @@
 import { EngineBaseOption, Target } from "./types";
 import { Entity } from "./objects/Entity";
 import { BaseGround } from "./objects/BaseGround";
+import { Line } from "./objects/Line";
 import { Vector } from "./utils/Vector";
 import { EngineError } from "./utils/EngineError";
 
@@ -85,24 +86,48 @@ export class EngineBase{
   }
 
   protected solveGroundPosition(entity: Entity,ground: BaseGround): void{
-    if(entity.invMass === 0) return;
+    const invMass = entity.invMass;
+    if(invMass === 0) return;
 
-    const cross = ground.solvePosition(entity.position);
+    const ex = entity.position.x;
+    const ey = entity.position.y;
+    let crossX: number;
+    let crossY: number;
 
-    const diffX = cross.x - entity.position.x;
-    const diffY = cross.y - entity.position.y;
+    if (ground instanceof Line) {
+      const ax = ground.start.x;
+      const ay = ground.start.y;
+      const dx = ground.end.x - ax;
+      const dy = ground.end.y - ay;
+      const lenSq = dx * dx + dy * dy;
+      const flag = lenSq > 0 ? ((ex - ax) * dx + (ey - ay) * dy) / lenSq : 0;
+      if (flag <= 0) {
+        crossX = ax;
+        crossY = ay;
+      } else if (flag >= 1) {
+        crossX = ground.end.x;
+        crossY = ground.end.y;
+      } else {
+        crossX = ax + flag * dx;
+        crossY = ay + flag * dy;
+      }
+    } else {
+      const cross = ground.solvePosition(entity.position);
+      crossX = cross.x;
+      crossY = cross.y;
+    }
 
-    const distanceSquared = diffX*diffX + diffY*diffY;
-    if(distanceSquared > (entity.radius + ground.width/2) * (entity.radius + ground.width/2)) return;
+    const diffX = crossX - ex;
+    const diffY = crossY - ey;
+    const minDist = entity.radius + ground.width * 0.5;
+    const distanceSquared = diffX * diffX + diffY * diffY;
+    if(distanceSquared > minDist * minDist) return;
 
     const distance = Math.sqrt(distanceSquared);
 
-    const move = (distance - (entity.radius + ground.width/2))/(distance*entity.invMass + this.CORRECTION_NUMBER) * entity.stiffness;
-    const correctionX = diffX*move;
-    const correctionY = diffY*move;
-
-    entity.position.x += correctionX*entity.invMass;
-    entity.position.y += correctionY*entity.invMass;
+    const move = (distance - minDist) / (distance * invMass + this.CORRECTION_NUMBER) * entity.stiffness;
+    entity.position.x = ex + diffX * move * invMass;
+    entity.position.y = ey + diffY * move * invMass;
   }
 
   protected solveConnection(source: Entity,target: Entity,targetData: Target): void{
@@ -149,59 +174,53 @@ export class EngineBase{
   }
 
   protected solveVelocityDamping(entities: Entity[],k: number): void{
-    let xcm = new Vector(0,0);
-    let vcm = new Vector(0,0);
+    let xcmX = 0;
+    let xcmY = 0;
+    let vcmX = 0;
+    let vcmY = 0;
     let totalMass = 0;
+    const len = entities.length;
 
-    for (let i = 0; i < entities.length; i++) {
+    for (let i = 0; i < len; i++) {
       const entity = entities[i];
-
-      xcm.x += entity.position.x*entity.mass;
-      xcm.y += entity.position.y*entity.mass;
-      vcm.x += entity.velocity.x*entity.mass;
-      vcm.y += entity.velocity.y*entity.mass;
-      totalMass += entity.mass;
+      const m = entity.mass;
+      xcmX += entity.position.x * m;
+      xcmY += entity.position.y * m;
+      vcmX += entity.velocity.x * m;
+      vcmY += entity.velocity.y * m;
+      totalMass += m;
     }
 
-    if(totalMass != 0){
-      xcm.x /= totalMass;
-      xcm.y /= totalMass;
-      vcm.x /= totalMass;
-      vcm.y /= totalMass;
+    if(totalMass !== 0){
+      const invTotal = 1 / totalMass;
+      xcmX *= invTotal;
+      xcmY *= invTotal;
+      vcmX *= invTotal;
+      vcmY *= invTotal;
     }
 
     let angularMomentum = 0;
     let inertiaTensor = 0;
-    const rs: Vector[] = new Array(entities.length);
 
-    for(let i = 0; i < entities.length; i++){
+    for(let i = 0; i < len; i++){
       const entity = entities[i];
-
-      const r = Vector.subtract(entity.position,xcm);
-      rs[i] = r;
-
-      angularMomentum += r.x*(entity.velocity.y*entity.mass) - r.y*(entity.velocity.x*entity.mass);
-
-      const rSquared = r.x*r.x + r.y*r.y;
-      inertiaTensor += entity.mass*rSquared;
+      const rx = entity.position.x - xcmX;
+      const ry = entity.position.y - xcmY;
+      const m = entity.mass;
+      angularMomentum += rx * (entity.velocity.y * m) - ry * (entity.velocity.x * m);
+      inertiaTensor += m * (rx * rx + ry * ry);
     }
 
     const omega = inertiaTensor > 1e-8 ? angularMomentum / inertiaTensor : 0;
 
-    for(let i = 0; i < entities.length; i++){
+    for(let i = 0; i < len; i++){
       const entity = entities[i];
-
-      const rotationVelocity = new Vector(-omega*rs[i].y, omega*rs[i].x);
-
-      const rigidVelocity = Vector.add(vcm,rotationVelocity);
-
-      const deltaV = Vector.subtract(rigidVelocity,entity.velocity);
-
-      deltaV.x *= k;
-      deltaV.y *= k;
-
-      entity.velocity.x += deltaV.x;
-      entity.velocity.y += deltaV.y;
+      const rx = entity.position.x - xcmX;
+      const ry = entity.position.y - xcmY;
+      const rigidVx = vcmX - omega * ry;
+      const rigidVy = vcmY + omega * rx;
+      entity.velocity.x += (rigidVx - entity.velocity.x) * k;
+      entity.velocity.y += (rigidVy - entity.velocity.y) * k;
     }
   }
 }
