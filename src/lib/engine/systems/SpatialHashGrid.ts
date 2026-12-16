@@ -1,32 +1,54 @@
 
 export class SpatialHashGrid<T extends object> {
-  public readonly cellSize: number;
+  private _cellSize: number;
 
-  private readonly cells = new Map<string, T[]>();
+  private readonly cells = new Map<number, T[]>();
+
+  private readonly activeCells: T[][] = [];
 
   private readonly queryStamps = new WeakMap<T, number>();
 
   private queryId: number = 0;
 
-  private readonly inverseCellSize: number;
+  private inverseCellSize: number;
 
   constructor(cellSize: number){
     if (!Number.isFinite(cellSize) || cellSize <= 0){
       throw new Error("Invalid cell size");
     }
 
-    this.cellSize = cellSize;
+    this._cellSize = cellSize;
     this.inverseCellSize = 1 / cellSize;
   }
 
-  private getKey(x: number, y: number): string{
-    return `${x},${y}`;
+  public get cellSize(): number {
+    return this._cellSize;
+  }
+
+  public setCellSize(cellSize: number): void {
+    if (!Number.isFinite(cellSize) || cellSize <= 0) {
+      throw new Error("Invalid cell size");
+    }
+    if (this._cellSize === cellSize) return;
+
+    this._cellSize = cellSize;
+    this.inverseCellSize = 1 / cellSize;
+    this.clear();
+  }
+
+  private getKey(x: number, y: number): number{
+    if (x >= -16384 && x < 16384 && y >= -16384 && y < 16384) {
+      return ((x + 16384) << 15) | (y + 16384);
+    }
+    return (x + 0x2000000) * 0x4000000 + (y + 0x2000000);
   }
 
   public clear(): void{
-    for (const cell of this.cells.values()){
-      cell.length = 0;
+    const active = this.activeCells;
+    for (let i = 0; i < active.length; i++){
+      active[i].length = 0;
     }
+    active.length = 0;
   }
 
   public insert(
@@ -36,10 +58,11 @@ export class SpatialHashGrid<T extends object> {
     maxY: number,
     item: T
   ): void{
-    const x0 = Math.floor(minX * this.inverseCellSize);
-    const y0 = Math.floor(minY * this.inverseCellSize);
-    const x1 = Math.floor(maxX * this.inverseCellSize);
-    const y1 = Math.floor(maxY * this.inverseCellSize);
+    const inv = this.inverseCellSize;
+    const x0 = Math.floor(minX * inv);
+    const y0 = Math.floor(minY * inv);
+    const x1 = Math.floor(maxX * inv);
+    const y1 = Math.floor(maxY * inv);
 
     for(let y = y0; y <= y1; y++){
       for(let x = x0; x <= x1; x++){
@@ -50,6 +73,10 @@ export class SpatialHashGrid<T extends object> {
         if(!cell){
           cell = [];
           this.cells.set(key, cell);
+        }
+
+        if(cell.length === 0){
+          this.activeCells.push(cell);
         }
 
         cell.push(item);
@@ -66,10 +93,20 @@ export class SpatialHashGrid<T extends object> {
   ): void{
     output.length = 0;
 
-    const x0 = Math.floor(minX * this.inverseCellSize);
-    const y0 = Math.floor(minY * this.inverseCellSize);
-    const x1 = Math.floor(maxX * this.inverseCellSize);
-    const y1 = Math.floor(maxY * this.inverseCellSize);
+    const inv = this.inverseCellSize;
+    const x0 = Math.floor(minX * inv);
+    const y0 = Math.floor(minY * inv);
+    const x1 = Math.floor(maxX * inv);
+    const y1 = Math.floor(maxY * inv);
+
+    if (x0 === x1 && y0 === y1) {
+      const cell = this.cells.get(this.getKey(x0, y0));
+      if (!cell) return;
+      for (let i = 0; i < cell.length; i++) {
+        output.push(cell[i]);
+      }
+      return;
+    }
 
     let stamp = ++this.queryId;
 
@@ -81,7 +118,7 @@ export class SpatialHashGrid<T extends object> {
       for(let x = x0; x <= x1; x++){
         const cell = this.cells.get(this.getKey(x, y));
 
-        if(!cell) continue;
+        if(!cell || cell.length === 0) continue;
 
         for(let i = 0; i < cell.length; i++){
           const item = cell[i];

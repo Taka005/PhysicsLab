@@ -9,6 +9,9 @@ export class Curve extends BaseGround {
   private _end: Vector;
   public center: Vector;
   public radius: number;
+  private startAngle: number = 0;
+  private endAngle: number = 0;
+  private isClockwise: boolean = false;
 
   constructor(option: CurveOption) {
     super(option);
@@ -18,6 +21,8 @@ export class Curve extends BaseGround {
     this._end = Vector.from(option.end);
     this.center = this.calcCenter();
     this.radius = Vector.distance(this.start,this.center);
+    this.updateArcCache();
+    this.updateArcCache();
   }
 
   public get start(): Vector{
@@ -29,6 +34,7 @@ export class Curve extends BaseGround {
 
     this.center = this.calcCenter();
     this.radius = Vector.distance(this.start,this.center);
+    this.updateArcCache();
   }
 
   public get middle(): Vector{
@@ -40,6 +46,7 @@ export class Curve extends BaseGround {
 
     this.center = this.calcCenter();
     this.radius = Vector.distance(this.start,this.center);
+    this.updateArcCache();
   }
 
   public get end(): Vector{
@@ -51,6 +58,7 @@ export class Curve extends BaseGround {
 
     this.center = this.calcCenter();
     this.radius = Vector.distance(this.start,this.center);
+    this.updateArcCache();
   }
 
   private calcCenter(): Vector{
@@ -64,35 +72,38 @@ export class Curve extends BaseGround {
     return new Vector(centerX, centerY);
   }
 
+  private updateArcCache(): void {
+    const cx = this.center.x;
+    const cy = this.center.y;
+    const startAngle = normalizeAngle(Math.atan2(this._start.y - cy, this._start.x - cx));
+    const midAngle = normalizeAngle(Math.atan2(this._middle.y - cy, this._middle.x - cx));
+    const endAngle = normalizeAngle(Math.atan2(this._end.y - cy, this._end.x - cx));
+    this.startAngle = startAngle;
+    this.endAngle = endAngle;
+    this.isClockwise = (startAngle > endAngle)
+      ? (midAngle > startAngle || midAngle < endAngle)
+      : (midAngle > startAngle && midAngle < endAngle);
+  }
+
   public override solvePosition(position: Vector): Vector {
-    const diff = Vector.subtract(position,this.center);
+    const rx = position.x - this.center.x;
+    const ry = position.y - this.center.y;
 
-    const distance = diff.distance();
-    if(distance == 0) return this.start;
+    const distance = Math.sqrt(rx * rx + ry * ry);
+    if(distance === 0) return this._start;
 
-    const scale = this.radius / distance;
+    const crossAngle = normalizeAngle(Math.atan2(ry, rx));
 
-    const cross = Vector.add(this.center,diff.multiply(scale));
-
-    const startAngle = normalizeAngle(Math.atan2(this.start.y - this.center.y, this.start.x - this.center.x));
-    const midAngle = normalizeAngle(Math.atan2(this.middle.y - this.center.y, this.middle.x - this.center.x));
-    const endAngle = normalizeAngle(Math.atan2(this.end.y - this.center.y, this.end.x - this.center.x));
-    const crossAngle = normalizeAngle(Math.atan2(cross.y - this.center.y, cross.x - this.center.x));
-
-    const isClockwise = (startAngle > endAngle) ? (midAngle > startAngle || midAngle < endAngle) : (midAngle > startAngle && midAngle < endAngle);
-
-    if(!Curve.IsAngleBetween(crossAngle, startAngle, endAngle, isClockwise)){
-      const startDistance = Vector.distanceSquared(this.start, position);
-      const endDistance = Vector.distanceSquared(this.end, position);
-
-      if(startDistance < endDistance){
-        return this.start;
-      }else{
-        return this.end;
-      }
+    if(!Curve.IsAngleBetween(crossAngle, this.startAngle, this.endAngle, this.isClockwise)){
+      const dsx = this._start.x - position.x;
+      const dsy = this._start.y - position.y;
+      const dex = this._end.x - position.x;
+      const dey = this._end.y - position.y;
+      return (dsx * dsx + dsy * dsy < dex * dex + dey * dey) ? this._start : this._end;
     }
 
-    return cross;
+    const scale = this.radius / distance;
+    return new Vector(this.center.x + rx * scale, this.center.y + ry * scale);
   }
 
   public override equals(target: BaseGround): boolean {

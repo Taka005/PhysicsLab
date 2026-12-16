@@ -333,24 +333,28 @@ export class Engine extends EngineBase {
   }
 
   public step(): void{
-    const trackingLimit = this.isDynamicTrackingMode ? this.trackingLimit*this.content.bodiesCount : this.trackingLimit;
+    if (this.isTrackingMode) {
+      const trackingLimit = this.isDynamicTrackingMode ? this.trackingLimit * this.content.bodiesCount : this.trackingLimit;
 
-    this.trackingCount += 1000/this.pps;
+      this.trackingCount += 1000 / this.pps;
 
-    if(this.trackingCount >= this.trackingInterval){
-      if(trackingLimit <= 0){
-        this.content.removeAllTrackBodies();
-      }else{
-        for(let i = 0;i < this.content.bodiesCount;i++){
-          const body = this.content.bodies[i];
+      if (this.trackingCount >= this.trackingInterval) {
+        if (trackingLimit <= 0) {
+          this.content.removeAllTrackBodies();
+        } else {
+          const bodies = this.content.bodies;
+          const startIdx = bodies.length > trackingLimit ? bodies.length - trackingLimit : 0;
+          for (let i = startIdx; i < bodies.length; i++) {
+            const body = bodies[i];
 
-          if(!body.isStop){
-            this.content.addTrackBody(body.clone());
+            if (!body.isStop) {
+              this.content.addTrackBody(body.clone());
+            }
           }
         }
-      }
 
-      this.trackingCount %= this.trackingInterval;
+        this.trackingCount %= this.trackingInterval;
+      }
     }
 
     if(!this.isDisabledScript){
@@ -363,30 +367,42 @@ export class Engine extends EngineBase {
       }
     }
 
-    this.spatial.rebuildGrounds(this.content.grounds);
-    this.spatial.rebuildEffects(this.content.effects);
+    const entities = this.content.entities;
+    const entitiesCount = entities.length;
+    const hasGrounds = this.content.groundsCount > 0;
+    const hasEffects = this.content.effectsCount > 0;
 
-    for(let i = 0;i < this.content.entitiesCount;i++){
-      const entity = this.content.entities[i];
+    if (hasGrounds) {
+      this.spatial.rebuildGrounds(this.content.grounds);
+    }
+    if (hasEffects) {
+      this.spatial.rebuildEffects(this.content.effects);
+    }
 
-      const effects = this.spatial.queryEffects(entity);
+    const dt = this.deltaTime;
+    for(let i = 0; i < entitiesCount; i++){
+      const entity = entities[i];
 
-      for(let j = 0; j < effects.length; j++){
-        effects[j].setEffect(entity, this.deltaTime);
+      if (hasEffects) {
+        const effects = this.spatial.queryEffects(entity);
+        for(let j = 0; j < effects.length; j++){
+          effects[j].setEffect(entity, dt);
+        }
       }
 
       this.updatePosition(entity);
     }
 
-    this.spatial.rebuildEntities(this.content.entities);
+    this.spatial.rebuildEntities(entities);
 
-    for (let i = 0; i < this.content.entitiesCount; i++) {
-      const source = this.content.entities[i];
+    for (let i = 0; i < entitiesCount; i++) {
+      const source = entities[i];
 
-      const grounds = this.spatial.queryGrounds(source);
-
-      for (let j = 0; j < grounds.length; j++) {
-        this.solveGroundPosition(source, grounds[j]);
+      if (hasGrounds) {
+        const grounds = this.spatial.queryGrounds(source);
+        for (let j = 0; j < grounds.length; j++) {
+          this.solveGroundPosition(source, grounds[j]);
+        }
       }
 
       const targets = this.spatial.queryEntities(source);
@@ -403,10 +419,7 @@ export class Engine extends EngineBase {
 
       for (let j = 0; j < source.connection.targets.length; j++) {
         const targetData = source.connection.targets[j];
-
-        const target = this.content.getEntity(
-          targetData.entityId
-        );
+        const target = this.content.getEntity(targetData.entityId);
 
         if (target == null) {
           source.connection.remove(targetData.entityId);
@@ -416,40 +429,72 @@ export class Engine extends EngineBase {
       }
     }
 
-    for(let i = 0;i < this.content.entitiesCount;i++){
-      const entity = this.content.entities[i];
-
+    for(let i = 0; i < entitiesCount; i++){
+      const entity = entities[i];
       this.updateVelocity(entity);
       this.solveVelocity(entity);
     }
 
-    for (let i = 0; i < this.groups.length; i++) {
+    if (this.groups.length > 0) {
+      let writeG = 0;
       const velocityDampingEntities: Entity[] = [];
+      for (let i = 0; i < this.groups.length; i++) {
+        const group = this.groups[i];
+        velocityDampingEntities.length = 0;
+        let writeE = 0;
+        for (let j = 0; j < group.length; j++) {
+          const entityId = group[j];
+          const entity = this.content.getEntity(entityId);
+          if (entity) {
+            group[writeE++] = entityId;
+            velocityDampingEntities.push(entity);
+          }
+        }
+        group.length = writeE;
 
-      this.groups[i] = this.groups[i].filter(entityId => {
-        const entity = this.content.getEntity(entityId);
-        if (!entity) return false;
+        if (velocityDampingEntities.length > 1) {
+          this.solveVelocityDamping(velocityDampingEntities, 0.3);
+        }
+        if (writeE > 0) {
+          this.groups[writeG++] = group;
+        }
+      }
+      this.groups.length = writeG;
+    }
 
-        velocityDampingEntities.push(entity);
-        return true;
-      });
+    const worldSize = this.worldSize;
+    const bodies = this.content.bodies;
+    let outOfBoundsIds: string[] | null = null;
+    for(let i = 0; i < bodies.length; i++){
+      const body = bodies[i];
+      const ents = body.entities;
+      const eLen = ents.length;
+      if (eLen === 0) continue;
 
-      if (velocityDampingEntities.length > 1) {
-        this.solveVelocityDamping(velocityDampingEntities, 0.3);
+      let bx: number;
+      let by: number;
+      if (eLen === 1) {
+        bx = ents[0].position.x;
+        by = ents[0].position.y;
+      } else {
+        let sx = 0;
+        let sy = 0;
+        for (let j = 0; j < eLen; j++) {
+          sx += ents[j].position.x;
+          sy += ents[j].position.y;
+        }
+        bx = sx / eLen;
+        by = sy / eLen;
+      }
+
+      if(bx >= worldSize || bx <= -worldSize || by >= worldSize || by <= -worldSize){
+        if (outOfBoundsIds === null) outOfBoundsIds = [body.id];
+        else outOfBoundsIds.push(body.id);
       }
     }
 
-    this.groups = this.groups.filter(group => group.length > 0);
-
-    for(let i = 0;i < this.content.bodiesCount;i++){
-      const body = this.content.bodies[i];
-
-      if(
-        Math.abs(body.position.x) >= this.worldSize||
-        Math.abs(body.position.y) >= this.worldSize
-      ){
-        this.deSpawn(body.id);
-      }
+    if (outOfBoundsIds !== null) {
+      this.deSpawnBodiesBatch(outOfBoundsIds);
     }
 
     if (this.sampleListeners.size > 0) {
@@ -506,6 +551,37 @@ export class Engine extends EngineBase {
     }
 
     throw new EngineError("存在しないオブジェクトタイプです");
+  }
+
+  private deSpawnBodiesBatch(ids: string[]): void {
+    const idSet = new Set(ids);
+    this.content.removeBodiesBatch(idSet);
+
+    if (this.groups.length > 0) {
+      let writeG = 0;
+      for (let i = 0; i < this.groups.length; i++) {
+        const group = this.groups[i];
+        let writeE = 0;
+        for (let j = 0; j < group.length; j++) {
+          if (this.content.getEntity(group[j]) !== undefined) {
+            group[writeE++] = group[j];
+          }
+        }
+        group.length = writeE;
+        if (writeE > 0) {
+          this.groups[writeG++] = group;
+        }
+      }
+      this.groups.length = writeG;
+    }
+
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      this.scriptManager.removeMap(id);
+      this.scriptManager.clearErrorsByObject(id);
+    }
+
+    this.notify();
   }
 
   public deSpawn(id: string): void {
