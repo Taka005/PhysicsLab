@@ -2,7 +2,6 @@ import { EngineBaseOption, Target } from "./types";
 import { Entity } from "./objects/Entity";
 import { BaseGround } from "./objects/BaseGround";
 import { Line } from "./objects/Line";
-import { Vector } from "./utils/Vector";
 import { EngineError } from "./utils/EngineError";
 
 export class EngineBase{
@@ -89,27 +88,23 @@ export class EngineBase{
     const invMass = entity.invMass;
     if(invMass === 0) return;
 
-    const ex = entity.position.x;
-    const ey = entity.position.y;
     let crossX: number;
     let crossY: number;
 
     if (ground instanceof Line) {
-      const ax = ground.start.x;
-      const ay = ground.start.y;
-      const dx = ground.end.x - ax;
-      const dy = ground.end.y - ay;
-      const lenSq = dx * dx + dy * dy;
-      const flag = lenSq > 0 ? ((ex - ax) * dx + (ey - ay) * dy) / lenSq : 0;
+      const diffX = ground.end.x - ground.start.x;
+      const diffY = ground.end.y - ground.start.y;
+      const lengthSq = diffX * diffX + diffY * diffY;
+      const flag = lengthSq > 0 ? ((entity.position.x - ground.start.x) * diffX + (entity.position.y - ground.start.y) * diffY) / lengthSq : 0;
       if (flag <= 0) {
-        crossX = ax;
-        crossY = ay;
+        crossX = ground.start.x;
+        crossY = ground.start.y;
       } else if (flag >= 1) {
         crossX = ground.end.x;
         crossY = ground.end.y;
       } else {
-        crossX = ax + flag * dx;
-        crossY = ay + flag * dy;
+        crossX = ground.start.x + flag * diffX;
+        crossY = ground.start.y + flag * diffY;
       }
     } else {
       const cross = ground.solvePosition(entity.position);
@@ -117,8 +112,8 @@ export class EngineBase{
       crossY = cross.y;
     }
 
-    const diffX = crossX - ex;
-    const diffY = crossY - ey;
+    const diffX = crossX - entity.position.x;
+    const diffY = crossY - entity.position.y;
     const minDist = entity.radius + ground.width * 0.5;
     const distanceSquared = diffX * diffX + diffY * diffY;
     if(distanceSquared > minDist * minDist) return;
@@ -126,8 +121,8 @@ export class EngineBase{
     const distance = Math.sqrt(distanceSquared);
 
     const move = (distance - minDist) / (distance * invMass + this.CORRECTION_NUMBER) * entity.stiffness;
-    entity.position.x = ex + diffX * move * invMass;
-    entity.position.y = ey + diffY * move * invMass;
+    entity.position.x = entity.position.x + diffX * move * invMass;
+    entity.position.y = entity.position.y + diffY * move * invMass;
   }
 
   protected solveConnection(source: Entity,target: Entity,targetData: Target): void{

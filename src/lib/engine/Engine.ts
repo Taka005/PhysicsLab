@@ -376,14 +376,13 @@ export class Engine extends EngineBase {
       this.spatial.rebuildEffects(this.content.effects);
     }
 
-    const dt = this.deltaTime;
     for(let i = 0; i < entitiesCount; i++){
       const entity = entities[i];
 
       if (hasEffects) {
         const effects = this.spatial.queryEffects(entity);
         for(let j = 0; j < effects.length; j++){
-          effects[j].setEffect(entity, dt);
+          effects[j].setEffect(entity, this.deltaTime);
         }
       }
 
@@ -432,34 +431,38 @@ export class Engine extends EngineBase {
       this.solveVelocity(entity);
     }
 
-    const worldSize = this.worldSize;
     const bodies = this.content.bodies;
     let outOfBoundsIds: string[] | null = null;
     for(let i = 0; i < bodies.length; i++){
       const body = bodies[i];
-      const ents = body.entities;
-      const eLen = ents.length;
-      if (eLen === 0) continue;
+      const entities = body.entities;
+      const entityCount = entities.length;
+      if (entityCount === 0) continue;
 
       let bx: number;
       let by: number;
-      if (eLen === 1) {
-        bx = ents[0].position.x;
-        by = ents[0].position.y;
+      if (entityCount === 1) {
+        bx = entities[0].position.x;
+        by = entities[0].position.y;
       } else {
         let sx = 0;
         let sy = 0;
-        for (let j = 0; j < eLen; j++) {
-          sx += ents[j].position.x;
-          sy += ents[j].position.y;
+
+        for (let j = 0; j < entityCount; j++) {
+          sx += entities[j].position.x;
+          sy += entities[j].position.y;
         }
-        bx = sx / eLen;
-        by = sy / eLen;
+
+        bx = sx / entityCount;
+        by = sy / entityCount;
       }
 
-      if(bx >= worldSize || bx <= -worldSize || by >= worldSize || by <= -worldSize){
-        if (outOfBoundsIds === null) outOfBoundsIds = [body.id];
-        else outOfBoundsIds.push(body.id);
+      if(bx >= this.worldSize || bx <= -this.worldSize || by >= this.worldSize || by <= -this.worldSize){
+        if(outOfBoundsIds === null){
+          outOfBoundsIds = [body.id];
+        }else{
+          outOfBoundsIds.push(body.id);
+        }
       }
     }
 

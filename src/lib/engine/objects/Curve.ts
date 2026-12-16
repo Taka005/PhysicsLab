@@ -22,7 +22,6 @@ export class Curve extends BaseGround {
     this.center = this.calcCenter();
     this.radius = Vector.distance(this.start,this.center);
     this.updateArcCache();
-    this.updateArcCache();
   }
 
   public get start(): Vector{
@@ -73,11 +72,9 @@ export class Curve extends BaseGround {
   }
 
   private updateArcCache(): void {
-    const cx = this.center.x;
-    const cy = this.center.y;
-    const startAngle = normalizeAngle(Math.atan2(this._start.y - cy, this._start.x - cx));
-    const midAngle = normalizeAngle(Math.atan2(this._middle.y - cy, this._middle.x - cx));
-    const endAngle = normalizeAngle(Math.atan2(this._end.y - cy, this._end.x - cx));
+    const startAngle = normalizeAngle(Math.atan2(this._start.y - this.center.y, this._start.x - this.center.x));
+    const midAngle = normalizeAngle(Math.atan2(this._middle.y - this.center.y, this._middle.x - this.center.x));
+    const endAngle = normalizeAngle(Math.atan2(this._end.y - this.center.y, this._end.x - this.center.x));
     this.startAngle = startAngle;
     this.endAngle = endAngle;
     this.isClockwise = (startAngle > endAngle)
@@ -86,13 +83,13 @@ export class Curve extends BaseGround {
   }
 
   public override solvePosition(position: Vector): Vector {
-    const rx = position.x - this.center.x;
-    const ry = position.y - this.center.y;
+    const diffX = position.x - this.center.x;
+    const diffY = position.y - this.center.y;
 
-    const distance = Math.sqrt(rx * rx + ry * ry);
+    const distance = Math.sqrt(diffX * diffX + diffY * diffY);
     if(distance === 0) return this._start;
 
-    const crossAngle = normalizeAngle(Math.atan2(ry, rx));
+    const crossAngle = normalizeAngle(Math.atan2(diffY, diffY));
 
     if(!Curve.IsAngleBetween(crossAngle, this.startAngle, this.endAngle, this.isClockwise)){
       const dsx = this._start.x - position.x;
@@ -103,7 +100,7 @@ export class Curve extends BaseGround {
     }
 
     const scale = this.radius / distance;
-    return new Vector(this.center.x + rx * scale, this.center.y + ry * scale);
+    return new Vector(this.center.x + diffX * scale, this.center.y + diffX * scale);
   }
 
   public override equals(target: BaseGround): boolean {

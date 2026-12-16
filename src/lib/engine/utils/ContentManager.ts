@@ -144,9 +144,9 @@ export class ContentManager {
     this.addEntitiesToMap(body);
 
     if (this.cacheEntities !== null) {
-      const ents = body.entities;
-      for (let i = 0; i < ents.length; i++) {
-        this.cacheEntities.push(ents[i]);
+      const entities = body.entities;
+      for (let i = 0; i < entities.length; i++) {
+        this.cacheEntities.push(entities[i]);
       }
     }
     this.cacheObjects = null;
@@ -209,17 +209,19 @@ export class ContentManager {
 
     let write = 0;
     const bodies = this.bodies;
-    for (let i = 0; i < bodies.length; i++) {
+    for(let i = 0; i < bodies.length; i++) {
       const body = bodies[i];
       if (ids.has(body.id)) {
         this.bodiesById.delete(body.id);
+
         for (let j = 0; j < body.entities.length; j++) {
           this.entitiesById.delete(body.entities[j].id);
         }
-      } else {
+      }else{
         bodies[write++] = body;
       }
     }
+
     bodies.length = write;
 
     this.cacheEntities = null;
@@ -233,10 +235,12 @@ export class ContentManager {
     this.groundsById.delete(id);
     const idx = this.grounds.indexOf(ground);
     if (idx !== -1) {
+
       const last = this.grounds.length - 1;
       if (idx !== last) {
         this.grounds[idx] = this.grounds[last];
       }
+
       this.grounds.pop();
     }
 
@@ -249,11 +253,13 @@ export class ContentManager {
 
     this.effectsById.delete(id);
     const idx = this.effects.indexOf(effect);
+
     if (idx !== -1) {
       const last = this.effects.length - 1;
-      if (idx !== last) {
+      if (idx !== last){
         this.effects[idx] = this.effects[last];
       }
+
       this.effects.pop();
     }
 
