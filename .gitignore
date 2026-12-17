@@ -44,3 +44,9 @@ yarn-error.log*
 next-env.d.ts
 
 .source
+
+apps/api/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
