@@ -2,10 +2,8 @@ import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
-  googleSub: text("google_sub").notNull().unique(),
-  email: text("email").notNull(),
   name: text("name"),
-  picture: text("picture"),
+  pictureUrl: text("picture_url"),
   createdAt: integer("created_at").notNull(),
 });
 

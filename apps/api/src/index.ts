@@ -1,10 +1,22 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import auth from "./routes/auth";
 
 const app = new Hono()
-  .use("*", cors())
-  .get("/", (c) => c.json({ service: "physicslab-api" }))
-  .get("/health", (c) => c.json({ status: "ok" }));
+  .use(
+    "*",
+    cors({
+      origin: (origin, c) => {
+        const allowed = [process.env.FRONTEND_URL!, "http://localhost:3000"];
+        return allowed.includes(origin) ? origin : null;
+      },
+      credentials: true,
+      allowHeaders: ["Content-Type", "Authorization"],
+      allowMethods: ["GET", "POST", "OPTIONS"],
+    })
+  )
+  .get("/", (c) => c.json({ status: "ok" }))
+  .route("/auth",auth);
 
 export type AppType = typeof app;
 export default app;
