@@ -156,6 +156,7 @@ export default function PhysicsCanvas() {
     if (!canvasRef.current || !containerRef.current || !engine) return;
 
     const renderer = new Renderer(engine);
+
     setExporter(() => () => renderer.exportPng());
     setGifRecorder(() => (signal: AbortSignal) => renderer.recordGif(signal));
 
