@@ -7,7 +7,7 @@ description: PhysicsLabのローカル開発、ビルド、ドキュメントの
 
 ## 必要なもの
 
-- [Bun](https://bun.sh/)（CIでは1.2.14を使用）
+- Bun
 - Git
 
 ## セットアップと実行
@@ -22,6 +22,7 @@ bun dev
 ```
 
 ターミナルに表示されたローカルURLをブラウザーで開きます。開発サーバーの終了は`Ctrl+C`です。
+Webアプリのディレクトリ（`apps/web/`）で`bun install`を実行した場合も、依存関係はそのworkspace内にインストールされます。
 
 ## ビルド
 
