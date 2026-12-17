@@ -1,0 +1,24 @@
+{
+  "name": "@physicslab/api",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "typescript": "^5.9.3",
+    "wrangler": "4.130.0"
+  }
+}

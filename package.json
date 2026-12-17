@@ -2,32 +2,16 @@
   "name": "PhysicsLab",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
-  },
-  "dependencies": {
-    "@next/third-parties": "^16.5.3",
-    "chevrotain": "^13.3.0",
-    "gifenc": "1.0.3",
-    "next": "^16.5.3",
-    "nextra": "^4.6.1",
-    "pixi.js": "^8.23.0",
-    "react": "19.3.0",
-    "react-colorful": "^5.9.0",
-    "react-dom": "19.3.0",
-    "react-draggable": "^4.7.2",
-    "sonner": "^2.0.8",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
-    "@tailwindcss/turbopack": "^4.3.5",
-    "@types/node": "^20.19.43",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "dev": "bun run --filter @physicslab/web dev",
+    "build": "bun run --filter @physicslab/web build",
+    "start": "bun run --filter @physicslab/web start",
+    "web:typecheck": "bun run --filter @physicslab/web typecheck",
+    "api:dev": "bun run --filter @physicslab/api dev",
+    "api:typecheck": "bun run --filter @physicslab/api typecheck",
+    "api:deploy": "bun run --filter @physicslab/api deploy"
   }
 }
