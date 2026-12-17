@@ -100,7 +100,6 @@ export default function SliderField({
       {help && (
         <p
           id={helpId}
-          role="tooltip"
           hidden={!isHelpOpen}
           className="rounded-md bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900"
         >

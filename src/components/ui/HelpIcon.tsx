@@ -8,7 +8,6 @@ type HelpIconProps = {
 };
 
 export default function HelpIcon({
-  label,
   isOpen,
   controlsId,
   onClick,

@@ -75,7 +75,6 @@ export default function SelectField({
                 <button
                   key={option.value}
                   type="button"
-                  role="option"
                   aria-selected={isSelected}
                   onClick={() => handleSelect(option)}
                   className={`w-full flex items-center justify-between px-3 py-2 text-sm text-left hover:bg-gray-100 focus:outline-none ${

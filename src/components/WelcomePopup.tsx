@@ -47,7 +47,7 @@ export default function WelcomePopup() {
           <p className="mt-2 text-sm leading-6 text-gray-600">
             {isSmallScreen
               ? "PhysicsLabは大きな画面での操作を想定しています。スマートフォンなどの小さな画面では、コントロールパネルや編集ウィンドウが使いづらい場合があります。"
-              : "物理シミュレーションの基本操作や各機能を、ドキュメントで確認できます。"}
+              : "物理シミュレーションの基本操作や各機能をドキュメントで確認できます。"}
           </p>
           <p className="mt-2 text-sm leading-6 text-gray-600">
             <Link href="/terms" className="text-blue-500">利用規約</Link>や<Link href="/terms" className="text-blue-500">プライバシーポリシー</Link>もお読みください。
