@@ -24,7 +24,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recordingControllerRef = useRef<AbortController | null>(null);
   const [activeTab, setActiveTab] = useState<"display" | "data" | "others">("display");
-  const [isGifRecording, setIsGifRecording] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
 
   if (!engine||!gifRecorder) return null;
 
@@ -107,7 +107,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
     const controller = new AbortController();
     recordingControllerRef.current = controller;
 
-    setIsGifRecording(true);
+    setIsRecording(true);
 
     toast.info("録画を開始しました",{
       description: "最大10秒で自動的に保存します"
@@ -131,7 +131,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
       });
     } finally {
       recordingControllerRef.current = null;
-      setIsGifRecording(false);
+      setIsRecording(false);
     }
   };
 
@@ -430,7 +430,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
                 onClick={handleGifRecord}
                 className="flex-1 px-3 py-2 bg-purple-500 text-white rounded hover:bg-purple-600 transition focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isGifRecording ? "停止して保存" : "録画"}
+                {isRecording ? "停止して保存" : "録画"}
               </button>
             </div>
             <div className="flex gap-2">

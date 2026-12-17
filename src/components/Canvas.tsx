@@ -29,7 +29,7 @@ type BodyContextMenu = {
   y: number;
 };
 
-export default function PhysicsCanvas() {
+export default function Canvas() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fpsRef = useRef<HTMLSpanElement | null>(null);

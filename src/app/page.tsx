@@ -1,5 +1,5 @@
 import ControlPanel from "@/components/ControlPanel";
-import PhysicsCanvas from "@/components/PhysicsCanvas";
+import Canvas from "@/components/Canvas";
 import { EngineProvider } from "@/context/EngineContext";
 import { SpawnProvider } from "@/context/SpawnContext";
 import { ToolModeProvider } from "@/context/ToolModeContext";
@@ -21,7 +21,7 @@ export default function Page() {
                 <ConnectionProvider>
                   <AnalysisProvider>
                     <CanvasExportProvider>
-                      <PhysicsCanvas/>
+                      <Canvas/>
                       <ControlPanel/>
                       <WelcomePopup/>
                     </CanvasExportProvider>
