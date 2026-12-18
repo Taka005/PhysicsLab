@@ -1,11 +1,13 @@
+"use client";
+
 import Link from "next/link";
 
 export function SignInButton(){
   return (
     <>
-      {process.env.NEXT_API_BASE_URL && (
+      {process.env.NEXT_PUBLIC_API_BASE_URL && (
         <Link
-          href={`${process.env.NEXT_API_BASE_URL}/auth/login`}
+          href={`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`}
           className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50"
         >
           <GoogleIcon/>
