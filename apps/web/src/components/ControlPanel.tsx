@@ -45,6 +45,31 @@ export default function ControlPanel() {
     <>
       <div className="w-80 h-full bg-white rounded-lg shadow-sm p-4 flex flex-col gap-2 overflow-y-auto scrollbar-none">
         <div className="flex flex-col gap-2">
+          <details className="group rounded-lg border border-gray-200 bg-gray-50 text-sm">
+            <summary className="flex text-center list-none items-center justify-center px-3 py-2 font-medium text-gray-700 hover:bg-gray-100">
+              ヘルプ・情報
+            </summary>
+            <div className="flex flex-col border-t border-gray-200 p-2">
+              <Link href="/docs" className="rounded px-2 py-1.5 text-gray-700 hover:bg-gray-100">
+                ドキュメント
+              </Link>
+              <Link
+                href="https://github.com/Taka005/PhysicsLab/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded px-2 py-1.5 text-gray-700 hover:bg-gray-100"
+              >
+                GitHub
+              </Link>
+              <div className="my-1 border-t border-gray-200" />
+              <Link href="/terms" className="rounded px-2 py-1.5 text-gray-700 hover:bg-gray-100">
+                利用規約
+              </Link>
+              <Link href="/privacy" className="rounded px-2 py-1.5 text-gray-700 hover:bg-gray-100">
+                プライバシーポリシー
+              </Link>
+            </div>
+          </details>
           <div className="flex gap-2">
             {state.isStarted ? (
               <button
@@ -83,31 +108,6 @@ export default function ControlPanel() {
               リセット
             </button>
           </div>
-          <details className="group rounded-lg border border-gray-200 bg-gray-50 text-sm">
-            <summary className="flex text-center list-none items-center justify-center px-3 py-2 font-medium text-gray-700 hover:bg-gray-100">
-              ヘルプ・情報
-            </summary>
-            <div className="flex flex-col border-t border-gray-200 p-2">
-              <Link href="/docs" className="rounded px-2 py-1.5 text-gray-700 hover:bg-gray-100">
-                ドキュメント
-              </Link>
-              <Link
-                href="https://github.com/Taka005/PhysicsLab/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded px-2 py-1.5 text-gray-700 hover:bg-gray-100"
-              >
-                GitHub
-              </Link>
-              <div className="my-1 border-t border-gray-200" />
-              <Link href="/terms" className="rounded px-2 py-1.5 text-gray-700 hover:bg-gray-100">
-                利用規約
-              </Link>
-              <Link href="/privacy" className="rounded px-2 py-1.5 text-gray-700 hover:bg-gray-100">
-                プライバシーポリシー
-              </Link>
-            </div>
-          </details>
         </div>
         <hr className="my-1 border-t border-gray-400" />
         <EnvSettings/>
