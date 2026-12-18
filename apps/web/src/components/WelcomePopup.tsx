@@ -50,7 +50,7 @@ export default function WelcomePopup() {
               : "物理シミュレーションの基本操作や各機能をドキュメントで確認できます。"}
           </p>
           <p className="mt-2 text-sm leading-6 text-gray-600">
-            <Link href="/terms" className="text-blue-500">利用規約</Link>や<Link href="/terms" className="text-blue-500">プライバシーポリシー</Link>もお読みください。
+            <Link href="/terms" className="text-blue-500">利用規約</Link>や<Link href="/privacy" className="text-blue-500">プライバシーポリシー</Link>もお読みください。
           </p>
         </div>
         <div className="flex flex-col gap-3 p-6">

@@ -9,6 +9,7 @@ import SliderField from "../ui/SliderField";
 import { useSpawnState } from "@/context/SpawnContext";
 import { useConnectionState } from "@/context/ConnectionContext";
 import { useCanvasExport } from "@/context/CanvasExportContext";
+import { SignInButton } from "../ui/SignInButton";
 
 type SettingPanelProps = {
   onOpenScriptManager: () => void;
@@ -506,127 +507,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
         )}
         {activeTab === "others" && (
           <div className="flex flex-col gap-2">
-            <hr className="my-1 border-t border-gray-400" />
-            <div className="grid grid-rows-1 gap-2">
-              <a
-                href="https://github.com/Taka005/PhysicsLab/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-xl border border-gray-300 bg-white p-3 transition-all hover:border-gray-300 hover:bg-gray-50 hover:shadow-sm"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-colors group-hover:bg-gray-200">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="h-5 w-5"
-                  >
-                    <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.1c-3.1.67-3.75-1.31-3.75-1.31-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.59 1.21 3.22.93.1-.72.39-1.21.7-1.49-2.47-.28-5.07-1.24-5.07-5.49 0-1.21.43-2.2 1.15-2.98-.12-.28-.5-1.41.11-2.94 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.66.11 2.94.72.78 1.15 1.77 1.15 2.98 0 4.26-2.6 5.2-5.08 5.48.4.35.75 1.02.75 2.06v3.07c0 .3.2.65.76.54A11.1 11.1 0 0 0 12 .9Z" />
-                  </svg>
-                </div>
-                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-800">
-                  GitHub
-                </p>
-                <span className="text-xs text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-gray-500">
-                  ↗
-                </span>
-              </a>
-            </div>
-            <div className="grid grid-rows-1 gap-2">
-              <a
-                href="/docs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-xl border border-gray-300 bg-white p-3 transition-all hover:border-gray-300 hover:bg-gray-50 hover:shadow-sm"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-colors group-hover:bg-gray-200">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1 .9-1.7 1.3-1.7 2.7M12 17h.01" />
-                  </svg>
-                </div>
-                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-800">
-                  ヘルプ
-                </p>
-                <span className="text-xs text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-gray-500">
-                  ↗
-                </span>
-              </a>
-            </div>
-            <div className="grid grid-rows-1 gap-2">
-              <a
-                href="/terms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-xl border border-gray-300 bg-white p-3 transition-all hover:border-gray-300 hover:bg-gray-50 hover:shadow-sm"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-colors group-hover:bg-gray-200">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
-                    <polyline points="10 9 9 9 8 9" />
-                  </svg>
-                </div>
-                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-800">
-                  利用規約
-                </p>
-                <span className="text-xs text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-gray-500">
-                  ↗
-                </span>
-              </a>
-            </div>
-            <div className="grid grid-rows-1 gap-2">
-              <a
-                href="/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-xl border border-gray-300 bg-white p-3 transition-all hover:border-gray-300 hover:bg-gray-50 hover:shadow-sm"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-colors group-hover:bg-gray-200">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                </div>
-                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-800">
-                  プライバシーポリシー
-                </p>
-                <span className="text-xs text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-gray-500">
-                  ↗
-                </span>
-              </a>
-            </div>
+            <SignInButton/>
           </div>
         )}
       </div>
