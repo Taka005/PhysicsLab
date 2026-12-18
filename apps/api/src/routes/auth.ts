@@ -6,7 +6,7 @@ import { db } from "../../db";
 import { refreshTokens, users } from "../../db/schema";
 import { generateName } from "../lib/generateName";
 import { createRefreshToken } from "../lib/createRefreshToken";
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getRefreshTokenId } from "../lib/getRefreshTokenId";
 import { createHash } from "node:crypto";
 
