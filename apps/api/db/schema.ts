@@ -17,7 +17,6 @@ export const refreshTokens = sqliteTable(
       .references(() => users.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull().unique(),
     expiresAt: integer("expires_at").notNull(),
-    revokedAt: integer("revoked_at"),
     createdAt: integer("created_at").notNull(),
   },
   (table) => [

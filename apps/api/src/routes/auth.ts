@@ -1,7 +1,7 @@
 import { Hono } from "hono"
 import { googleAuth } from "@hono/oauth-providers/google";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { sign, verify } from "hono/jwt";
+import { sign } from "hono/jwt";
 import { db } from "../../db";
 import { refreshTokens, users } from "../../db/schema";
 import { generateName } from "../lib/generateName";
@@ -23,7 +23,7 @@ export default new Hono()
     const user = c.get("user-google");
 
     if (!user?.id) {
-      return c.redirect(`${process.env.FRONTEND_URL!}/?error=oauth_failed`);
+      return c.redirect(`${process.env.FRONTEND_URL!}/?oauth=failed`);
     }
 
     await db
@@ -49,7 +49,6 @@ export default new Hono()
       userId: user.id,
       tokenHash: nextToken.tokenHash,
       expiresAt: nextToken.expiresAt,
-      revokedAt: null,
       createdAt: Date.now(),
     });
 
@@ -61,7 +60,7 @@ export default new Hono()
       maxAge: 60 * 60 * 24 * 14,
     });
 
-    return c.redirect(`${process.env.FRONTEND_URL!}`);
+    return c.redirect(`${process.env.FRONTEND_URL!}/?oauth=succeed`);
   })
   .post("/refresh", async (c) => {
     const refreshToken = getCookie(c, "refresh_token");
@@ -84,33 +83,9 @@ export default new Hono()
     if (!stored || stored.tokenHash !== tokenHash) {
       return c.json({ message: "Unauthorized" }, 401);
     }
-
-    if(stored.revokedAt !== null){
-      await db
-        .update(refreshTokens)
-        .set({ revokedAt: Date.now() })
-        .where(
-          and(
-            eq(refreshTokens.userId, stored.userId),
-            isNull(refreshTokens.revokedAt)
-          )
-        );
-
-      deleteCookie(c, "refresh_token", {
-        httpOnly: true,
-        secure: true,
-        sameSite: "None",
-        path: "/auth",
-      });
-
-      return c.json({ message: "Token reuse detected" }, 401);
-    }
     
     if(stored.expiresAt <= Date.now()){
-      await db
-        .update(refreshTokens)
-        .set({ revokedAt: Date.now() })
-        .where(eq(refreshTokens.id, stored.id));
+      await db.delete(refreshTokens).where(eq(refreshTokens.id, stored.id));
 
       deleteCookie(c, "refresh_token", {
         httpOnly: true,
@@ -128,7 +103,9 @@ export default new Hono()
       .where(eq(users.id, stored.userId))
       .limit(1);
 
-    if (!user){
+    if(!user){
+      await db.delete(refreshTokens).where(eq(refreshTokens.id, stored.id));
+
       deleteCookie(c, "refresh_token", {
         httpOnly: true,
         secure: true,
@@ -142,19 +119,14 @@ export default new Hono()
     const nextToken = createRefreshToken();
 
     await db.transaction(async (tx) => {
+      await tx.delete(refreshTokens).where(eq(refreshTokens.id, stored.id));
       await tx.insert(refreshTokens).values({
         id: nextToken.id,
         userId: user.id,
         tokenHash: nextToken.tokenHash,
         expiresAt: nextToken.expiresAt,
-        revokedAt: null,
-        createdAt: Date.now()
+        createdAt: Date.now(),
       });
-
-      await tx
-        .update(refreshTokens)
-        .set({ revokedAt: Date.now() })
-        .where(and(eq(refreshTokens.id, stored.id), isNull(refreshTokens.revokedAt)));
     });
 
     setCookie(c, "refresh_token", nextToken.token, {
@@ -177,10 +149,7 @@ export default new Hono()
     if(rawToken){
       const tokenId = getRefreshTokenId(rawToken);
       if (tokenId){
-        await db
-          .update(refreshTokens)
-          .set({ revokedAt: Date.now() })
-          .where(and(eq(refreshTokens.id, tokenId), isNull(refreshTokens.revokedAt)));
+        await db.delete(refreshTokens).where(eq(refreshTokens.id, tokenId));
       }
     }
 
