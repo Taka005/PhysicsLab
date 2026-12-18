@@ -11,7 +11,6 @@
     "start": "bun run --filter @physicslab/web start",
     "web:typecheck": "bun run --filter @physicslab/web typecheck",
     "api:dev": "bun run --filter @physicslab/api dev",
-    "api:typecheck": "bun run --filter @physicslab/api typecheck",
-    "api:deploy": "bun run --filter @physicslab/api deploy"
+    "api:typecheck": "bun run --filter @physicslab/api typecheck"
   }
 }
