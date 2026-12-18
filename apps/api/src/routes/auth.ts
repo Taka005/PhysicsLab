@@ -44,13 +44,15 @@ export default new Hono()
       });
 
     const nextToken = createRefreshToken();
-    await db.insert(refreshTokens).values({
-      id: nextToken.id,
-      userId: user.id,
-      tokenHash: nextToken.tokenHash,
-      expiresAt: nextToken.expiresAt,
-      createdAt: Date.now(),
-    });
+    await db
+      .insert(refreshTokens)
+      .values({
+        id: nextToken.id,
+        userId: user.id,
+        tokenHash: nextToken.tokenHash,
+        expiresAt: nextToken.expiresAt,
+        createdAt: Date.now(),
+      });
 
     setCookie(c, "refresh_token", nextToken.token, {
       httpOnly: true,
@@ -83,7 +85,7 @@ export default new Hono()
     if (!stored || stored.tokenHash !== tokenHash) {
       return c.json({ message: "Unauthorized" }, 401);
     }
-    
+
     if(stored.expiresAt <= Date.now()){
       await db.delete(refreshTokens).where(eq(refreshTokens.id, stored.id));
 

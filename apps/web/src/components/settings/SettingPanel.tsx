@@ -506,6 +506,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
         )}
         {activeTab === "others" && (
           <div className="flex flex-col gap-2">
+            <hr className="my-1 border-t border-gray-400" />
             <div className="grid grid-rows-1 gap-2">
               <a
                 href="https://github.com/Taka005/PhysicsLab/"
