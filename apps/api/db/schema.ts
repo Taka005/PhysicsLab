@@ -5,7 +5,7 @@ export const users = sqliteTable("users", {
   name: text("name"),
   avatarUrl: text("avatar_url"),
   createdAt: integer("created_at").notNull(),
-  updatedAt: integer("updated_at").notNull(),
+  updatedAt: integer("updated_at").notNull()
 });
 
 export const refreshTokens = sqliteTable(
@@ -17,19 +17,17 @@ export const refreshTokens = sqliteTable(
       .references(() => users.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull().unique(),
     expiresAt: integer("expires_at").notNull(),
-    createdAt: integer("created_at").notNull(),
+    createdAt: integer("created_at").notNull()
   },
   (table) => [
-    index("refresh_tokens_user_id_idx").on(table.userId),
-    index("refresh_tokens_expires_at_idx").on(table.expiresAt)
+    index("refresh_tokens_user_id_idx").on(table.userId)
   ]
 );
 
-export const photos = sqliteTable("photos", {
+export const worlds = sqliteTable("worlds", {
   id: text("id").primaryKey(),
-  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
-  imageKey: text("image_key").notNull(),
-  contentType: text("content_type").notNull(),
-  caption: text("caption"),
-  createdAt: integer("created_at").notNull(),
+  name: text("name").notNull(),
+  authorId: text("author_id").references(() => users.id, { onDelete: "set null" }),
+  thumbnail: text("thumbnail").notNull(),
+  createdAt: integer("created_at").notNull()
 });
