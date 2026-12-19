@@ -81,6 +81,15 @@ export default function OtherPanel() {
   if (userInfo) {
     return (
       <div className="flex flex-col gap-2">
+        <div className="flex gap-2">
+          <button
+            onClick={()=>{}}
+            className="flex-1 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition focus:outline-none"
+          >
+            ワールド共有
+          </button>
+        </div>
+        <hr className="my-1 border-t border-gray-400" />
         <div className="flex justify-center pt-2">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-lg font-semibold text-gray-600">
             {userInfo.avatarUrl ? (
@@ -146,10 +155,9 @@ export default function OtherPanel() {
             {userInfo.id}
           </p>
         </div>
-        <hr className="my-1 border-t border-gray-400" />
         <Link
           href={`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/logout`}
-          className="flex items-center justify-center gap-2 rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
+          className="flex items-center justify-center gap-2 rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600 mt-2"
         >
           <span>ログアウト</span>
         </Link>
@@ -158,6 +166,15 @@ export default function OtherPanel() {
   } else {
     return (
       <div className="flex flex-col gap-2">
+        <div className="flex gap-2">
+          <button
+            onClick={()=>{}}
+            className="flex-1 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition focus:outline-none"
+          >
+            ワールド共有
+          </button>
+        </div>
+        <hr className="my-1 border-t border-gray-400" />
         {process.env.NEXT_PUBLIC_API_BASE_URL && (
           <Link
             href={`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`}

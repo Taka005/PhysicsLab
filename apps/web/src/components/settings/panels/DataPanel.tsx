@@ -171,7 +171,7 @@ export default function DataPanel({ onOpenScriptManager, onOpenWorldManager }: S
           onClick={onOpenScriptManager}
           className="flex-1 px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition focus:outline-none"
         >
-          スクリプトの管理
+          スクリプト管理
         </button>
       </div>
       <div className="flex gap-2">
@@ -179,7 +179,7 @@ export default function DataPanel({ onOpenScriptManager, onOpenWorldManager }: S
           onClick={onOpenWorldManager}
           className="flex-1 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition focus:outline-none"
         >
-          ワールドの管理
+          ワールド管理
         </button>
       </div>
       <div className="flex gap-2">
