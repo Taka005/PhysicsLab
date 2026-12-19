@@ -131,7 +131,7 @@ export default new Hono()
     });
 
     const accessToken = await sign(
-      { sub: user.id, type: "access", exp: Math.floor(Date.now() / 1000) + 60 * 15 },
+      { sub: user.id, type: "access", exp: Math.floor(Date.now() / 1000) + 60 * 30 },
       process.env.JWT_ACCESS_SECRET!
     );
 

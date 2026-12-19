@@ -31,9 +31,13 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
 
   useEffect(()=>{
     (async()=>{
-      const res = await apiClient.index.$get();
+      try{
+        const res = await apiClient.index.$get();
 
-      setIsApiOnline(!res.ok);
+        setIsApiOnline(!res.ok);
+      }catch{
+        setIsApiOnline(false);
+      }
     })();
   });
 
