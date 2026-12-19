@@ -2,7 +2,7 @@
 
 import { useEngine } from "@/context/EngineContext";
 import { useEngineState } from "@/hooks/useEngineState";
-import { ChangeEvent, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import ToggleSwitch from "../ui/ToggleSwitch";
 import SliderField from "../ui/SliderField";
@@ -10,11 +10,20 @@ import { useSpawnState } from "@/context/SpawnContext";
 import { useConnectionState } from "@/context/ConnectionContext";
 import { useCanvasExport } from "@/context/CanvasExportContext";
 import { SignInButton } from "../ui/SignInButton";
+import { apiClient, withAuthHeaders } from "@/lib/api";
 
 type SettingPanelProps = {
   onOpenScriptManager: () => void;
   onOpenWorldManager: () => void;
 };
+
+type User = {
+ id: string;
+ name: string | null;
+ avatarUrl: string | null;
+ createdAt: number;
+ updatedAt: number;
+}
 
 export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }: SettingPanelProps) {
   const engine = useEngine();
@@ -26,8 +35,24 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
   const recordingControllerRef = useRef<AbortController | null>(null);
   const [activeTab, setActiveTab] = useState<"display" | "data" | "others">("display");
   const [isRecording, setIsRecording] = useState(false);
+  const [userInfo, setUserInfo] = useState<User|null>(null);
 
   if (!engine||!gifRecorder) return null;
+
+  useEffect(()=>{
+    (async()=>{
+      let res = await apiClient.users.me.$post(
+        {},
+        { headers: await withAuthHeaders() }
+      );
+
+      if(!res.ok) return null;
+
+      const user = await res.json();
+
+      setUserInfo(user);
+    });
+  },[])
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -507,8 +532,15 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
         )}
         {activeTab === "others" && (
           <div className="flex flex-col gap-2">
-            <SignInButton/>
-            <p className="text-center">ログインするとワールドを投稿できます</p>
+            {userInfo&&(
+              <p>{userInfo.name}</p>
+            )}
+            {!userInfo&&(
+              <>
+                <SignInButton/>
+                <p className="text-center">ログインするとワールドを投稿できます</p>
+              </>
+            )}
           </div>
         )}
       </div>

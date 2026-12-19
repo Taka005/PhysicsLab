@@ -43,29 +43,17 @@ export async function refreshAccessToken(): Promise<string> {
   return refreshPromise;
 }
 
-export async function getAuthHeaders(forceRefresh = false): Promise<Record<string, string>> {
-  const token = forceRefresh || !getAccessToken()
-    ? await refreshAccessToken()
-    : getAccessToken()!;
+export async function withAuthHeaders(
+  headers?: Record<string, string>,
+  forceRefresh = false
+): Promise<Record<string, string>> {
+  const token =
+    forceRefresh || !getAccessToken()
+      ? await refreshAccessToken()
+      : getAccessToken()!;
 
   return {
+    ...headers,
     Authorization: `Bearer ${token}`,
   };
-}
-
-export async function callWithAuth<T>(
-  request: (headers: Record<string, string>) => Promise<Response>
-): Promise<T> {
-  let res = await request(await getAuthHeaders());
-
-  if (res.status === 401) {
-    const freshHeaders = await getAuthHeaders(true);
-    res = await request(freshHeaders);
-  }
-
-  if (!res.ok) {
-    throw new Error(`API error: ${res.status}`);
-  }
-
-  return res.json() as Promise<T>;
 }
