@@ -9,8 +9,8 @@ import SliderField from "../ui/SliderField";
 import { useSpawnState } from "@/context/SpawnContext";
 import { useConnectionState } from "@/context/ConnectionContext";
 import { useCanvasExport } from "@/context/CanvasExportContext";
-import { SignInButton } from "../ui/SignInButton";
-import { apiClient, withAuthHeaders } from "@/lib/api";
+import { apiClient, getAccessToken, withAuthHeaders } from "@/lib/api";
+import OtherPanel from "./panels/OtherPanel";
 
 type SettingPanelProps = {
   onOpenScriptManager: () => void;
@@ -41,6 +41,8 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
 
   useEffect(()=>{
     (async()=>{
+      if(!getAccessToken()) return null;
+
       let res = await apiClient.users.me.$post(
         {},
         { headers: await withAuthHeaders() }
@@ -51,7 +53,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
       const user = await res.json();
 
       setUserInfo(user);
-    });
+    })();
   },[])
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -531,17 +533,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
           </div>
         )}
         {activeTab === "others" && (
-          <div className="flex flex-col gap-2">
-            {userInfo&&(
-              <p>{userInfo.name}</p>
-            )}
-            {!userInfo&&(
-              <>
-                <SignInButton/>
-                <p className="text-center">ログインするとワールドを投稿できます</p>
-              </>
-            )}
-          </div>
+          <OtherPanel/>
         )}
       </div>
     </>

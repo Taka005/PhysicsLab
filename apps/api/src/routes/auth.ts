@@ -137,7 +137,7 @@ export default new Hono()
 
     return c.json({ accessToken });
   })
-  .post("/logout", async(c) => {
+  .get("/logout", async(c) => {
     const rawToken = getCookie(c, "refresh_token");
     if(rawToken){
       const tokenId = getRefreshTokenId(rawToken);
@@ -148,5 +148,5 @@ export default new Hono()
 
     deleteCookie(c, "refresh_token", cookieOption);
 
-    return c.json({ ok: true });
+    return c.redirect(`${process.env.FRONTEND_URL!}/?oauth=logout`);
   });
