@@ -26,9 +26,7 @@ export default function OtherPanel() {
     let isActive = true;
 
     const loadUser = async () => {
-      if (!getAccessToken()) {
-        return;
-      }
+      if (!getAccessToken()) return;
 
       try {
         const res = await apiClient.users.me.$get(
@@ -68,9 +66,11 @@ export default function OtherPanel() {
       if(res.ok){
         const user = await res.json();
         setUserInfo(user);
-      }
 
-      toast.success("ユーザー名を保存しました");
+        toast.success("ユーザー名を保存しました");
+      }else{
+        toast.error("ユーザー名を変更できませんでした");
+      }
     }catch{
       toast.error("ユーザー名を変更できませんでした");
     }
@@ -118,7 +118,7 @@ export default function OtherPanel() {
               <button
                 type="button"
                 onClick={handleSaveName}
-                disabled={!editedName.trim()}
+                disabled={editedName.trim().length < 3}
                 className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 保存

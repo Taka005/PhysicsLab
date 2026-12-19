@@ -55,7 +55,7 @@ export default new Hono()
     }
 
     let userId: string;
-    try {
+    try{
       const payload = await verify(token, process.env.JWT_ACCESS_SECRET!, "HS256");
 
       if (payload.type !== "access" || typeof payload.sub !== "string") {
@@ -63,7 +63,7 @@ export default new Hono()
       }
 
       userId = payload.sub;
-    } catch {
+    }catch{
       return c.json({ message: "Invalid or expired token" }, 401);
     }
 
@@ -81,7 +81,7 @@ export default new Hono()
 
     if (typeof name === "string") {
       const nextName = name.trim();
-      if (nextName.length > 0) {
+      if (nextName.length >= 3) {
         const [updatedUser] = await db
           .update(users)
           .set({
@@ -92,6 +92,8 @@ export default new Hono()
           .returning();
 
         return c.json(updatedUser);
+      }else{
+        return c.json({ message: "The name is too short" }, 401);
       }
     }
 

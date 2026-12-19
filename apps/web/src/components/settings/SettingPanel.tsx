@@ -10,6 +10,7 @@ import { useSpawnState } from "@/context/SpawnContext";
 import { useConnectionState } from "@/context/ConnectionContext";
 import { useCanvasExport } from "@/context/CanvasExportContext";
 import OtherPanel from "./panels/OtherPanel";
+import { apiClient } from "@/lib/api";
 
 type SettingPanelProps = {
   onOpenScriptManager: () => void;
@@ -26,6 +27,15 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
   const recordingControllerRef = useRef<AbortController | null>(null);
   const [activeTab, setActiveTab] = useState<"display" | "data" | "others">("display");
   const [isRecording, setIsRecording] = useState(false);
+  const [isApiOnline, setIsApiOnline] = useState(false);
+
+  useEffect(()=>{
+    (async()=>{
+      const res = await apiClient.index.$get();
+
+      setIsApiOnline(!res.ok);
+    })();
+  });
 
   if (!engine||!gifRecorder) return null;
 
@@ -506,7 +516,15 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
           </div>
         )}
         {activeTab === "others" && (
-          <OtherPanel/>
+          <>
+            {!isApiOnline ? (
+              <OtherPanel/>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <p className="">APIサーバーが停止しているため、利用できません</p>
+              </div>
+            )}
+          </>
         )}
       </div>
     </>
