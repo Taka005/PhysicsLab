@@ -34,7 +34,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
       try{
         const res = await apiClient.index.$get();
 
-        setIsApiOnline(!res.ok);
+        setIsApiOnline(res.ok);
       }catch{
         setIsApiOnline(false);
       }
@@ -521,11 +521,11 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
         )}
         {activeTab === "others" && (
           <>
-            {!isApiOnline ? (
+            {isApiOnline ? (
               <OtherPanel/>
             ) : (
               <div className="flex flex-col gap-2">
-                <p className="">APIサーバーが停止しているため、利用できません</p>
+                APIサーバーが停止しているため、利用できません
               </div>
             )}
           </>
