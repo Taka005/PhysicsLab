@@ -2,7 +2,7 @@
 
 import { useEngine } from "@/context/EngineContext";
 import { useCanvasExport } from "@/context/CanvasExportContext";
-import { deleteThumbnail, getThumbnail, saveThumbnail } from "@/lib/thumbnailStorage";
+import { deleteThumbnail, getThumbnailId, saveThumbnail } from "@/lib/thumbnailStorage";
 import { useEffect, useState, type MouseEvent } from "react";
 import { toast } from "sonner";
 import Thumbnail from "../ui/Thumbnail";
@@ -11,15 +11,10 @@ const STORAGE_KEY = "saveDataSlots";
 const MAX_SLOT = 5;
 const PRESET_SLOT = 3;
 
-type WorldSlot = {
-  id: string;
-  data: string;
-};
-
 export default function WorldManagerPanel() {
   const engine = useEngine();
   const { exporter } = useCanvasExport();
-  const [slots, setSlots] = useState<WorldSlot[]>([]);
+  const [slots, setSlots] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"save" | "preset">("save");
 
   if (!engine) return null;
@@ -42,13 +37,11 @@ export default function WorldManagerPanel() {
             typeof slot.data === "string")
         )
       ){
-        const restoredSlots: WorldSlot[] = parsed.map((slot, index) =>
-          typeof slot === "string"
-            ? { id: `save-${index}`, data: slot }
-            : slot
+        const restoredSlots: string[] = parsed.map((slot) =>
+          typeof slot === "string" ? slot : slot.data
         );
 
-        restoredSlots.forEach(({ data })=>{
+        restoredSlots.forEach((data)=>{
           engine.parseValidData(data);
         });
 
@@ -63,7 +56,7 @@ export default function WorldManagerPanel() {
     }
   }, []);
 
-  const updateSlots = (nextSlots: WorldSlot[]) => {
+  const updateSlots = (nextSlots: string[]) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSlots));
 
@@ -81,30 +74,32 @@ export default function WorldManagerPanel() {
 
   const handleSave = async () => {
     try {
-      const slot = { id: crypto.randomUUID(), data: engine.export() };
+      const data = engine.export();
+      const thumbnailId = await getThumbnailId(data);
       let thumbnailError: unknown = null;
 
       if (exporter) {
         try {
-          await saveThumbnail(slot.id, await exporter());
+          await saveThumbnail(thumbnailId, await exporter());
         } catch (error) {
           thumbnailError = error;
         }
       }
 
-      if (updateSlots([...slots, slot])) {
+      if (updateSlots([...slots, data])) {
         toast.success("保存しました");
         if (thumbnailError) {
-          toast.error("サムネイル画像を保存できませんでした", {
-            description: thumbnailError instanceof Error ? thumbnailError.message : "不明なエラーが発生しました",
-          });
+          console.log(thumbnailError);
+          toast.error("サムネイル画像を保存できませんでした");
         }
       } else {
-        try {
-          await deleteThumbnail(slot.id);
-        } catch (error) {
-          console.log(error);
-          toast.error("サムネイル画像の処理に失敗しました");
+        if (!slots.includes(data)) {
+          try {
+            await deleteThumbnail(thumbnailId);
+          } catch (error) {
+            console.log(error);
+            toast.error("サムネイル画像の処理に失敗しました");
+          }
         }
       }
     } catch (error) {
@@ -120,7 +115,7 @@ export default function WorldManagerPanel() {
     if (!data) return;
 
     try {
-      engine.import(data.data);
+      engine.import(data);
 
       toast.success("ロードしました");
     } catch (error) {
@@ -162,12 +157,14 @@ export default function WorldManagerPanel() {
 
     if (updateSlots(nextSlots)) {
       toast.success("削除しました");
-      try {
-        await deleteThumbnail(deletedSlot.id);
-      } catch (error) {
-        toast.error("サムネイル画像を削除できませんでした", {
-          description: error instanceof Error ? error.message : "不明なエラーが発生しました",
-        });
+      if (!nextSlots.includes(deletedSlot)) {
+        try {
+          await deleteThumbnail(await getThumbnailId(deletedSlot));
+        } catch (error) {
+          toast.error("サムネイル画像を削除できませんでした", {
+            description: error instanceof Error ? error.message : "不明なエラーが発生しました",
+          });
+        }
       }
     }
   };
@@ -200,10 +197,10 @@ export default function WorldManagerPanel() {
       <div className="flex flex-col gap-2">
         {slots.map((slot, index) => (
         <div
-          key={slot.id}
+          key={index}
           className="group flex items-center min-h-14 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
         >
-          <Thumbnail imageKey={slot.id} />
+          <Thumbnail saveData={slot} />
           <button
             type="button"
             onClick={(event) => handleLoad(index, event)}

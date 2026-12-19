@@ -1,6 +1,11 @@
 const DATABASE_NAME = "save_data_thumbnails";
 const STORE_NAME = "thumbnails";
 
+export async function getThumbnailId(data: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DATABASE_NAME, 1);
