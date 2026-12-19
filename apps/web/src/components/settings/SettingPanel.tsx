@@ -508,6 +508,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
         {activeTab === "others" && (
           <div className="flex flex-col gap-2">
             <SignInButton/>
+            <p className="text-center">ログインするとワールドを投稿できます</p>
           </div>
         )}
       </div>

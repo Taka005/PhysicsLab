@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { apiClient, callWithAuth, refreshAccessToken } from "@/lib/api";
 
 export function OAuthNotifier() {
   const searchParams = useSearchParams();
@@ -19,7 +20,25 @@ export function OAuthNotifier() {
     handledRef.current = key;
 
     if (notice === "succeed") {
-      toast.success("ログインに成功しました");
+      (async () => {
+        try{
+          await refreshAccessToken();
+
+          toast.success("ログインに成功しました");
+
+          callWithAuth(async (headers) => {
+            return apiClient.users.me.$post({}, { headers });
+          })
+            .then((data) => console.log(data))
+            .catch(console.error);
+        }catch(error){
+          console.log(error);
+
+          toast.error("ログインに失敗しました",{
+            description: "もう一度ログインしてください"
+          });
+        }
+      })();
     } else if (notice === "failed") {
       toast.error("ログインに失敗しました");
     }

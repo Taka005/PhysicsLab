@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import auth from "./routes/auth";
 import worlds from "./routes/worlds";
+import users from "./routes/users";
 
 const app = new Hono()
   .use(
@@ -18,7 +19,8 @@ const app = new Hono()
   )
   .get("/", (c) => c.json({ status: "ok" }))
   .route("/auth",auth)
-  .route("/worlds",worlds);
+  .route("/worlds",worlds)
+  .route("/users",users);
 
 export type AppType = typeof app;
 export default app;

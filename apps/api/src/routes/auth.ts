@@ -10,6 +10,13 @@ import { eq } from "drizzle-orm";
 import { getRefreshTokenId } from "../lib/getRefreshTokenId";
 import { createHash } from "node:crypto";
 
+const cookieOption = {
+  httpOnly: true,
+  secure: true,
+  sameSite: "None",
+  path: "/auth"
+} as const
+
 export default new Hono()
   .use(
     "/login",
@@ -55,10 +62,7 @@ export default new Hono()
       });
 
     setCookie(c, "refresh_token", nextToken.token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "None",
-      path: "/auth",
+      ...cookieOption,
       maxAge: 60 * 60 * 24 * 14,
     });
 
@@ -89,12 +93,7 @@ export default new Hono()
     if(stored.expiresAt <= Date.now()){
       await db.delete(refreshTokens).where(eq(refreshTokens.id, stored.id));
 
-      deleteCookie(c, "refresh_token", {
-        httpOnly: true,
-        secure: true,
-        sameSite: "None",
-        path: "/auth",
-      });
+      deleteCookie(c, "refresh_token", cookieOption);
 
       return c.json({ message: "Token expired" }, 401);
     }
@@ -108,12 +107,7 @@ export default new Hono()
     if(!user){
       await db.delete(refreshTokens).where(eq(refreshTokens.id, stored.id));
 
-      deleteCookie(c, "refresh_token", {
-        httpOnly: true,
-        secure: true,
-        sameSite: "None",
-        path: "/auth",
-      });
+      deleteCookie(c, "refresh_token", cookieOption);
 
       return c.json({ message: "Forbidden" }, 403);
     }
@@ -132,10 +126,7 @@ export default new Hono()
     });
 
     setCookie(c, "refresh_token", nextToken.token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "None",
-      path: "/auth",
+      ...cookieOption,
       maxAge: 60 * 60 * 24 * 14,
     });
 
@@ -155,12 +146,7 @@ export default new Hono()
       }
     }
 
-    deleteCookie(c, "refresh_token", {
-      httpOnly: true,
-      secure: true,
-      sameSite: "None",
-      path: "/auth",
-    });
+    deleteCookie(c, "refresh_token", cookieOption);
 
     return c.json({ ok: true });
   });
