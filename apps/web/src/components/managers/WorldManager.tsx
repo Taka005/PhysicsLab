@@ -1,16 +1,25 @@
 "use client";
 
 import { useEngine } from "@/context/EngineContext";
-import { useEffect, useState, MouseEvent } from "react";
+import { useCanvasExport } from "@/context/CanvasExportContext";
+import { deleteThumbnail, getThumbnail, saveThumbnail } from "@/lib/thumbnailStorage";
+import { useEffect, useState, type MouseEvent } from "react";
 import { toast } from "sonner";
+import Thumbnail from "../ui/Thumbnail";
 
 const STORAGE_KEY = "saveDataSlots";
 const MAX_SLOT = 5;
 const PRESET_SLOT = 3;
 
+type WorldSlot = {
+  id: string;
+  data: string;
+};
+
 export default function WorldManagerPanel() {
   const engine = useEngine();
-  const [slots, setSlots] = useState<string[]>([]);
+  const { exporter } = useCanvasExport();
+  const [slots, setSlots] = useState<WorldSlot[]>([]);
   const [activeTab, setActiveTab] = useState<"save" | "preset">("save");
 
   if (!engine) return null;
@@ -25,13 +34,25 @@ export default function WorldManagerPanel() {
       if(
         Array.isArray(parsed) &&
         parsed.length <= MAX_SLOT &&
-        parsed.every((slot) =>typeof slot === "string")
+        parsed.every((slot) =>
+          typeof slot === "string" ||
+          (typeof slot === "object" &&
+            slot !== null &&
+            typeof slot.id === "string" &&
+            typeof slot.data === "string")
+        )
       ){
-        parsed.forEach(data=>{
+        const restoredSlots: WorldSlot[] = parsed.map((slot, index) =>
+          typeof slot === "string"
+            ? { id: `save-${index}`, data: slot }
+            : slot
+        );
+
+        restoredSlots.forEach(({ data })=>{
           engine.parseValidData(data);
         });
 
-        setSlots(parsed);
+        setSlots(restoredSlots);
       }else{
         toast.error("セーブデータの形式が不正です");
       }
@@ -42,7 +63,7 @@ export default function WorldManagerPanel() {
     }
   }, []);
 
-  const updateSlots = (nextSlots: string[]) => {
+  const updateSlots = (nextSlots: WorldSlot[]) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSlots));
 
@@ -58,18 +79,37 @@ export default function WorldManagerPanel() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     try {
-      const nextSlots = [...slots];
-      nextSlots.push(engine.export());
+      const slot = { id: crypto.randomUUID(), data: engine.export() };
+      let thumbnailError: unknown = null;
 
-      if (updateSlots(nextSlots)) {
+      if (exporter) {
+        try {
+          await saveThumbnail(slot.id, await exporter());
+        } catch (error) {
+          thumbnailError = error;
+        }
+      }
+
+      if (updateSlots([...slots, slot])) {
         toast.success("保存しました");
+        if (thumbnailError) {
+          toast.error("サムネイル画像を保存できませんでした", {
+            description: thumbnailError instanceof Error ? thumbnailError.message : "不明なエラーが発生しました",
+          });
+        }
+      } else {
+        try {
+          await deleteThumbnail(slot.id);
+        } catch (error) {
+          console.log(error);
+          toast.error("サムネイル画像の処理に失敗しました");
+        }
       }
     } catch (error) {
-      toast.error("ワールドの保存に失敗しました", {
-        description: error instanceof Error ? error.message : "不明なエラーが発生しました"
-      });
+      console.log(error);
+      toast.error("ワールドの保存に失敗しました");
     }
   };
 
@@ -80,7 +120,7 @@ export default function WorldManagerPanel() {
     if (!data) return;
 
     try {
-      engine.import(data);
+      engine.import(data.data);
 
       toast.success("ロードしました");
     } catch (error) {
@@ -111,17 +151,24 @@ export default function WorldManagerPanel() {
     }
   };
 
-  const handleDelete = (
+  const handleDelete = async (
     index: number,
     event: MouseEvent<HTMLButtonElement>
   ) => {
     event.stopPropagation();
 
     const nextSlots = [...slots];
-    nextSlots.splice(index, 1);
+    const [deletedSlot] = nextSlots.splice(index, 1);
 
     if (updateSlots(nextSlots)) {
       toast.success("削除しました");
+      try {
+        await deleteThumbnail(deletedSlot.id);
+      } catch (error) {
+        toast.error("サムネイル画像を削除できませんでした", {
+          description: error instanceof Error ? error.message : "不明なエラーが発生しました",
+        });
+      }
     }
   };
 
@@ -150,15 +197,13 @@ export default function WorldManagerPanel() {
         </button>
       </div>
       {activeTab === "save" && (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         {slots.map((slot, index) => (
         <div
-          key={index}
-          className="group flex items-center h-10 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
+          key={slot.id}
+          className="group flex items-center min-h-14 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
         >
-          <span className="truncate flex-1 ml-2 text-gray-600 hover:text-gray-700">
-            保存済み
-          </span>
+          <Thumbnail imageKey={slot.id} />
           <button
             type="button"
             onClick={(event) => handleLoad(index, event)}
@@ -180,7 +225,7 @@ export default function WorldManagerPanel() {
         {slots.length < MAX_SLOT && (
         <div
           onClick={() => handleSave()}
-          className="group flex items-center h-10 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors hover:bg-blue-50/30 border border-dashed border-blue-400"
+          className="group flex items-center h-24 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs border border-dashed border-blue-400 cursor-pointer transition-colors hover:bg-blue-50/30"
         >
           <span className="truncate flex-1 ml-2 text-blue-500 hover:text-blue-600 text-center">
             ＋ セーブデータを追加
@@ -190,13 +235,16 @@ export default function WorldManagerPanel() {
       </div>
       )}
       {activeTab === "preset" && (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           {Array.from({ length: PRESET_SLOT }).map((_,index)=>(
           <div
             key={index}
-            className="group flex items-center h-10 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
+            className="group flex items-center min-h-14 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
           >
-            <span className="truncate flex-1 ml-2 text-gray-600 hover:text-gray-700">
+            <div className="pr-4">
+              <Thumbnail imageKey={`preset:${index + 1}`} presetNumber={index + 1}/>
+            </div>
+            <span className="truncate flex-1 text-gray-600 hover:text-gray-700">
               プリセット {index + 1}
             </span>
             <button
