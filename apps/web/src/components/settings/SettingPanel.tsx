@@ -9,21 +9,12 @@ import SliderField from "../ui/SliderField";
 import { useSpawnState } from "@/context/SpawnContext";
 import { useConnectionState } from "@/context/ConnectionContext";
 import { useCanvasExport } from "@/context/CanvasExportContext";
-import { apiClient, getAccessToken, withAuthHeaders } from "@/lib/api";
 import OtherPanel from "./panels/OtherPanel";
 
 type SettingPanelProps = {
   onOpenScriptManager: () => void;
   onOpenWorldManager: () => void;
 };
-
-type User = {
- id: string;
- name: string | null;
- avatarUrl: string | null;
- createdAt: number;
- updatedAt: number;
-}
 
 export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }: SettingPanelProps) {
   const engine = useEngine();
@@ -35,26 +26,8 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
   const recordingControllerRef = useRef<AbortController | null>(null);
   const [activeTab, setActiveTab] = useState<"display" | "data" | "others">("display");
   const [isRecording, setIsRecording] = useState(false);
-  const [userInfo, setUserInfo] = useState<User|null>(null);
 
   if (!engine||!gifRecorder) return null;
-
-  useEffect(()=>{
-    (async()=>{
-      if(!getAccessToken()) return null;
-
-      let res = await apiClient.users.me.$post(
-        {},
-        { headers: await withAuthHeaders() }
-      );
-
-      if(!res.ok) return null;
-
-      const user = await res.json();
-
-      setUserInfo(user);
-    })();
-  },[])
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

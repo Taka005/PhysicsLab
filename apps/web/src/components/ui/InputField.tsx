@@ -32,7 +32,7 @@ export default function InputField({
         onChange={onChange}
         placeholder={placeholder}
         required={required}
-        className="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg shadow-inner text-sm text-gray-700 placeholder-gray-500 focus:outline-none transition-colors"
+        className="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-700 placeholder-gray-500 focus:outline-none transition-colors"
       />
     </div>
   );
