@@ -198,25 +198,27 @@ export default function WorldManagerPanel() {
         {slots.map((slot, index) => (
         <div
           key={index}
-          className="group flex items-center min-h-14 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
+          className="group flex items-center min-h-24 font-semibold gap-3 px-3 py-2 rounded-lg text-xs transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
         >
           <Thumbnail saveData={slot} />
-          <button
-            type="button"
-            onClick={(event) => handleLoad(index, event)}
-            disabled={!slot}
-            className="text-blue-500 hover:text-blue-600 p-1 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            ロード
-          </button>
-          <button
-            type="button"
-            onClick={(event) => handleDelete(index, event)}
-            disabled={!slot}
-            className="text-red-500 hover:text-red-600 p-1 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            削除
-          </button>
+          <div className="ml-auto flex w-20 shrink-0 flex-col gap-2 items-center">
+            <button
+              type="button"
+              onClick={(event) => handleLoad(index, event)}
+              disabled={!slot}
+              className="w-full rounded-md border border-blue-500 bg-white px-2 py-1 text-blue-500 transition-colors hover:bg-blue-50 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              ロード
+            </button>
+            <button
+              type="button"
+              onClick={(event) => handleDelete(index, event)}
+              disabled={!slot}
+              className="w-full rounded-md border border-red-500 bg-white px-2 py-1 text-red-500 transition-colors hover:bg-red-50 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              削除
+            </button>
+          </div>
         </div>
         ))}
         {slots.length < MAX_SLOT && (
@@ -236,21 +238,21 @@ export default function WorldManagerPanel() {
           {Array.from({ length: PRESET_SLOT }).map((_,index)=>(
           <div
             key={index}
-            className="group flex items-center min-h-14 font-semibold justify-between gap-2 px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
+            className="group flex items-center min-h-24 font-semibold gap-4 px-3 py-2 rounded-lg text-xs transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
           >
-            <div className="pr-4">
-              <Thumbnail imageKey={`preset:${index + 1}`} presetNumber={index + 1}/>
+            <Thumbnail imageKey={`preset:${index + 1}`} presetNumber={index + 1}/>
+            <div className="ml-auto flex min-w-0 flex-1 flex-col gap-2 items-center">
+              <span className="truncate text-gray-600">
+                プリセット {index + 1}
+              </span>
+              <button
+                type="button"
+                onClick={(event) => handlePresetLoad(index, event)}
+                className="w-full rounded-md border border-blue-500 bg-white px-3 py-1 text-blue-500 transition-colors hover:bg-blue-50 focus:outline-none"
+              >
+                ロード
+              </button>
             </div>
-            <span className="truncate flex-1 text-gray-600 hover:text-gray-700">
-              プリセット {index + 1}
-            </span>
-            <button
-              type="button"
-              onClick={(event) => handlePresetLoad(index, event)}
-              className="text-blue-500 hover:text-blue-600 p-1 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              ロード
-            </button>
           </div>
           ))}
         </div>
