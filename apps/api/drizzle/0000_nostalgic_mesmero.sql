@@ -19,9 +19,10 @@ CREATE TABLE `users` (
 --> statement-breakpoint
 CREATE TABLE `worlds` (
 	`id` text PRIMARY KEY NOT NULL,
-	`name` text NOT NULL,
+	`title` text NOT NULL,
 	`author_id` text,
 	`thumbnail` text NOT NULL,
+	`data` text NOT NULL,
 	`created_at` integer NOT NULL,
 	FOREIGN KEY (`author_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
