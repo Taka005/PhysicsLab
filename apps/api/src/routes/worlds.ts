@@ -20,11 +20,19 @@ export default new Hono()
     const userId = c.req.query("userId");
 
     if(userId){
-      const stored = await db.select().from(worlds).where(eq(worlds.authorId, userId)).limit(1);
+      const stored = await db
+        .select()
+        .from(worlds)
+        .leftJoin(users, eq(worlds.authorId, users.id))
+        .where(eq(worlds.authorId, userId))
+        .limit(1);
 
       return c.json(stored);
     }else{
-      const stored = await db.select().from(worlds);
+      const stored = await db
+        .select()
+        .from(worlds)
+        .leftJoin(users, eq(worlds.authorId, users.id));
 
       return c.json(stored);
     }
@@ -32,7 +40,11 @@ export default new Hono()
   .get("/:id/thumbnail",async (c) => {
     const id = c.req.param("id");
 
-    const [stored] = await db.select().from(worlds).where(eq(worlds.id, id)).limit(1);
+    const [stored] = await db
+      .select()
+      .from(worlds)
+      .where(eq(worlds.id, id))
+      .limit(1);
 
     if(!stored) return c.json({ message: "World not found" }, 404);
 
