@@ -7,7 +7,7 @@ import z from "zod";
 import { zValidator } from "@hono/zod-validator";
 import { parseDataUrl } from "../lib/parseDataUrl";
 import path from "path";
-import { writeFile } from "fs/promises";
+import { readFile, unlink, writeFile } from "fs/promises";
 
 export const uploadWorldSchema = z.object({
   title: z.string().trim().min(3).max(100),
@@ -17,12 +17,40 @@ export const uploadWorldSchema = z.object({
 
 export default new Hono()
   .get("/",async (c) => {
+    const userId = c.req.query("userId");
 
-    const stored = await db
-      .select()
-      .from(worlds);
+    if(userId){
+      const stored = await db.select().from(worlds).where(eq(worlds.authorId, userId)).limit(1);
 
-    return c.json(stored);
+      return c.json(stored);
+    }else{
+      const stored = await db.select().from(worlds);
+
+      return c.json(stored);
+    }
+  })
+  .get("/:id/thumbnail",async (c) => {
+    const id = c.req.param("id");
+
+    const [stored] = await db.select().from(worlds).where(eq(worlds.id, id)).limit(1);
+
+    if(!stored) return c.json({ message: "World not found" }, 404);
+
+    const safeName = path.basename(stored.thumbnail);
+    const fullPath = path.join(path.resolve(process.cwd(), "uploads"), safeName);
+
+    try {
+      const buffer = await readFile(fullPath);
+      return new Response(buffer, {
+        status: 200,
+        headers: {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
+    } catch {
+      return c.json({ message: "Thumbnail not found" }, 404);
+    }
   })
   .post("/upload",zValidator("json", uploadWorldSchema),async (c) => {
     const authHeader = c.req.header("Authorization");
@@ -78,4 +106,54 @@ export default new Hono()
       .returning();
 
     return c.json(created, 201);
+  })
+  .delete("/:id",async (c) => {
+    const authHeader = c.req.header("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) return c.json({ message: "Unauthorized" }, 401);
+
+    const token = authHeader.slice("Bearer ".length).trim();
+    if (!token) return c.json({ message: "Unauthorized" }, 401);
+
+    let userId: string;
+    try{
+      const payload = await verify(token, process.env.JWT_ACCESS_SECRET!, "HS256");
+
+      if (payload.type !== "access" || typeof payload.sub !== "string") {
+        return c.json({ message: "Invalid token" }, 401);
+      }
+
+      userId = payload.sub;
+    }catch{
+      return c.json({ message: "Invalid or expired token" }, 401);
+    }
+
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) return c.json({ message: "Unauthorized" }, 401);
+
+    const id = c.req.param("id");
+
+    const [deleted] = await db
+      .delete(worlds)
+      .where(eq(worlds.id, id))
+      .returning();
+
+    if (!deleted) return c.json({ message: "World Not found" }, 404);
+
+    const safeName = path.basename(deleted.thumbnail);
+    const fullPath = path.join(path.resolve(process.cwd(), "uploads"), safeName);
+
+    try {
+      await unlink(fullPath);
+    } catch (err: unknown) {
+      if ((err as NodeJS.ErrnoException)?.code !== "ENOENT") {
+        return c.json({ message: "Thumbnail do not deleted" }, 500);
+      }
+    }
+
+    return c.status(204);
   });
