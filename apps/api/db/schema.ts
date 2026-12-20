@@ -26,8 +26,9 @@ export const refreshTokens = sqliteTable(
 
 export const worlds = sqliteTable("worlds", {
   id: text("id").primaryKey(),
-  name: text("name").notNull(),
+  title: text("title").notNull(),
   authorId: text("author_id").references(() => users.id, { onDelete: "set null" }),
   thumbnail: text("thumbnail").notNull(),
+  data: text("data").notNull(),
   createdAt: integer("created_at").notNull()
 });

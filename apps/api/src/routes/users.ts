@@ -7,7 +7,7 @@ import z from "zod";
 import { zValidator } from "@hono/zod-validator";
 
 const updateMeSchema = z.object({
-  name: z.string().optional(),
+  name: z.string().trim().min(3).max(10),
 });
 
 export default new Hono()
@@ -45,14 +45,10 @@ export default new Hono()
   })
   .post("/me",zValidator("json", updateMeSchema), async (c) => {
     const authHeader = c.req.header("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return c.json({ message: "Unauthorized" }, 401);
-    }
+    if (!authHeader?.startsWith("Bearer ")) return c.json({ message: "Unauthorized" }, 401);
 
     const token = authHeader.slice("Bearer ".length).trim();
-    if (!token) {
-      return c.json({ message: "Unauthorized" }, 401);
-    }
+    if (!token) return c.json({ message: "Unauthorized" }, 401);
 
     let userId: string;
     try{
@@ -67,35 +63,24 @@ export default new Hono()
       return c.json({ message: "Invalid or expired token" }, 401);
     }
 
-    const [existingUser] = await db
+    const [user] = await db
       .select()
       .from(users)
       .where(eq(users.id, userId))
       .limit(1);
 
-    if (!existingUser) {
-      return c.json({ message: "Unauthorized" }, 401);
-    }
+    if (!user) return c.json({ message: "Unauthorized" }, 401);
 
     const { name } = c.req.valid("json");
 
-    if (typeof name === "string") {
-      const nextName = name.trim();
-      if (nextName.length >= 3) {
-        const [updatedUser] = await db
-          .update(users)
-          .set({
-            name: nextName,
-            updatedAt: Date.now(),
-          })
-          .where(eq(users.id, userId))
-          .returning();
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        name: name,
+        updatedAt: Date.now(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
 
-        return c.json(updatedUser);
-      }else{
-        return c.json({ message: "The name is too short" }, 401);
-      }
-    }
-
-    return c.json(existingUser);
+    return c.json(updatedUser);
   });
