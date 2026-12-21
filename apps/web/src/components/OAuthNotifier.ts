@@ -3,20 +3,14 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { refreshAccessToken } from "@/lib/api";
+import { useApi } from "@/context/ApiContext";
 
 export function OAuthNotifier() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const handledRef = useRef<string | null>(null);
-
-  useEffect(()=>{
-    (async()=>{
-      await refreshAccessToken()
-        .catch(()=>{});
-    })();
-  },[]);
+  const { refreshAuth } = useApi();
 
   useEffect(() => {
     const notice = searchParams.get("oauth");
@@ -28,13 +22,10 @@ export function OAuthNotifier() {
 
     if(notice === "succeed"){
       (async () => {
-        try{
-          await refreshAccessToken();
-
+        const isAuthenticated = await refreshAuth();
+        if (isAuthenticated) {
           toast.success("ログインに成功しました");
-        }catch(error){
-          console.log(error);
-
+        } else {
           toast.error("ログインに失敗しました",{
             description: "もう一度ログインしてください"
           });

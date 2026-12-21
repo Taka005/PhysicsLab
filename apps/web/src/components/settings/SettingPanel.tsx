@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import OtherPanel from "./panels/OtherPanel";
-import { apiClient } from "@/lib/api";
 import DisplayPanel from "./panels/DisplayPanel";
 import DataPanel from "./panels/DataPanel";
+import { useApi } from "@/context/ApiContext";
 
 type SettingPanelProps = {
   onOpenScriptManager: () => void;
@@ -14,19 +14,7 @@ type SettingPanelProps = {
 
 export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager, onOpenWorldShare }: SettingPanelProps) {
   const [activeTab, setActiveTab] = useState<"display" | "data" | "others">("display");
-  const [isApiOnline, setIsApiOnline] = useState(false);
-
-  useEffect(()=>{
-    (async()=>{
-      try{
-        const res = await apiClient.index.$get();
-
-        setIsApiOnline(res.ok);
-      }catch{
-        setIsApiOnline(false);
-      }
-    })();
-  },[]);
+  const { isApiOnline } = useApi();
 
   return (
     <>

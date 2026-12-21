@@ -1,52 +1,13 @@
 "use client";
 
 import { useEngine } from "@/context/EngineContext";
-import { apiClient, getAccessToken, refreshAccessToken, withAuthHeaders } from "@/lib/api";
-import { useEffect, useState } from "react";
-
-type User = {
-  id: string;
-  name: string | null;
-  avatarUrl: string | null;
-  createdAt: number;
-  updatedAt: number;
-};
+import { useApi } from "@/context/ApiContext";
+import { useState } from "react";
 
 export default function WorldShare() {
   const engine = useEngine();
   const [activeTab, setActiveTab] = useState<"everyone" | "mine" | "upload">("everyone");
-  const [userInfo, setUserInfo] = useState<User | null>(null);
-
-  useEffect(() => {
-    let isActive = true;
-
-    const loadUser = async () => {
-      try {
-        if (!getAccessToken()) {
-          await refreshAccessToken();
-        }
-
-        const res = await apiClient.users.me.$get(
-          {},
-          { headers: await withAuthHeaders() }
-        );
-
-        if(res.ok){
-          const user = await res.json();
-
-          if (isActive) setUserInfo(user);
-        }
-      }catch{
-        if (isActive) setUserInfo(null);
-      }
-    };
-
-    loadUser();
-
-    return () => {
-      isActive = false;
-    };
-  }, []);
+  const { isAuthenticated } = useApi();
   
   if (!engine) return null;
 
@@ -91,7 +52,7 @@ export default function WorldShare() {
       )}
       {activeTab === "mine" && (
         <div className="flex-1 flex items-center justify-center">
-          {!userInfo ? (
+          {!isAuthenticated ? (
             <div className="text-center text-gray-500">
               この機能はログインをすることで利用できます
             </div>
@@ -102,7 +63,7 @@ export default function WorldShare() {
       )}
       {activeTab === "upload" && (
         <div className="flex-1 flex items-center justify-center">
-          {!userInfo ? (
+          {!isAuthenticated ? (
             <div className="text-center text-gray-500">
               この機能はログインをすることで利用できます
             </div>

@@ -1,20 +1,13 @@
 "use client";
 
 import { useEngine } from "@/context/EngineContext";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import GoogleIcon from "../../ui/GoogleIcon";
-import { apiClient, getAccessToken, withAuthHeaders } from "@/lib/api";
+import { apiClient, withAuthHeaders } from "@/lib/api";
 import Link from "next/link";
 import InputField from "@/components/ui/InputField";
 import { toast } from "sonner";
-
-type User = {
-  id: string;
-  name: string | null;
-  avatarUrl: string | null;
-  createdAt: number;
-  updatedAt: number;
-};
+import { useApi } from "@/context/ApiContext";
 
 type OtherPanelProps = {
   onOpenWorldShare: () => void;
@@ -22,44 +15,15 @@ type OtherPanelProps = {
 
 export default function OtherPanel({ onOpenWorldShare }: OtherPanelProps) {
   const engine = useEngine();
-  const [userInfo, setUserInfo] = useState<User | null>(null);
+  const { user, setUser, isAuthenticated } = useApi();
   const [editedName, setEditedName] = useState("");
   const [isEditingName, setIsEditingName] = useState(false);
-
-  useEffect(() => {
-    let isActive = true;
-
-    const loadUser = async () => {
-      if (!getAccessToken()) return;
-
-      try {
-        const res = await apiClient.users.me.$get(
-          {},
-          { headers: await withAuthHeaders() }
-        );
-
-        if(res.ok){
-          const user = await res.json();
-
-          if (isActive) setUserInfo(user);
-        }
-      }catch{
-        toast.error("ユーザー情報を取得できませんでした");
-      }
-    };
-
-    loadUser();
-
-    return () => {
-      isActive = false;
-    };
-  }, []);
 
   if (!engine) return null;
 
   const handleSaveName = async() => {
     const name = editedName.trim();
-    if (!userInfo || !name) return;
+    if (!user || !name) return;
 
     try{
       const res = await apiClient.users.me.$post(
@@ -69,7 +33,7 @@ export default function OtherPanel({ onOpenWorldShare }: OtherPanelProps) {
 
       if(res.ok){
         const user = await res.json();
-        setUserInfo(user);
+        setUser(user);
 
         toast.success("ユーザー名を保存しました");
       }else{
@@ -82,7 +46,7 @@ export default function OtherPanel({ onOpenWorldShare }: OtherPanelProps) {
     setIsEditingName(false);
   };
 
-  if (userInfo) {
+  if (isAuthenticated && user) {
     return (
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
@@ -96,9 +60,9 @@ export default function OtherPanel({ onOpenWorldShare }: OtherPanelProps) {
         <hr className="my-1 border-t border-gray-400" />
         <div className="flex justify-center pt-2">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-lg font-semibold text-gray-600">
-            {userInfo.avatarUrl ? (
+            {user.avatarUrl ? (
               <img
-                src={userInfo.avatarUrl}
+                src={user.avatarUrl}
                 alt="ユーザーアイコン"
                 className="h-full w-full object-cover"
               />
@@ -144,19 +108,19 @@ export default function OtherPanel({ onOpenWorldShare }: OtherPanelProps) {
             <button
               type="button"
               onClick={() => {
-                setEditedName(userInfo.name ?? "");
+                setEditedName(user.name ?? "");
                 setIsEditingName(true);
               }}
               className="w-full rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-200"
             >
-              {userInfo.name || "ユーザー名を設定"}
+              {user.name || "ユーザー名を設定"}
             </button>
           </div>
         )}
         <div className="flex flex-col gap-1">
           <span className="text-sm font-semibold text-gray-700">ユーザーID</span>
           <p className="break-all rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-700">
-            {userInfo.id}
+            {user.id}
           </p>
         </div>
         <Link
