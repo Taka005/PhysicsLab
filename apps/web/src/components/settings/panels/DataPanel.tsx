@@ -6,12 +6,13 @@ import { toast } from "sonner";
 import { useSpawnState } from "@/context/SpawnContext";
 import { useConnectionState } from "@/context/ConnectionContext";
 import { useCanvasExport } from "@/context/CanvasExportContext";
-type SettingPanelProps = {
+
+type DataPanelProps = {
   onOpenScriptManager: () => void;
   onOpenWorldManager: () => void;
 };
 
-export default function DataPanel({ onOpenScriptManager, onOpenWorldManager }: SettingPanelProps) {
+export default function DataPanel({ onOpenScriptManager, onOpenWorldManager }: DataPanelProps) {
   const engine = useEngine();
   const { updateSpawnConfig } = useSpawnState();
   const { updateConnectionConfig } = useConnectionState();

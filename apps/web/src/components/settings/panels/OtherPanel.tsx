@@ -16,7 +16,11 @@ type User = {
   updatedAt: number;
 };
 
-export default function OtherPanel() {
+type OtherPanelProps = {
+  onOpenWorldShare: () => void;
+};
+
+export default function OtherPanel({ onOpenWorldShare }: OtherPanelProps) {
   const engine = useEngine();
   const [userInfo, setUserInfo] = useState<User | null>(null);
   const [editedName, setEditedName] = useState("");
@@ -83,7 +87,7 @@ export default function OtherPanel() {
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
           <button
-            onClick={()=>{}}
+            onClick={onOpenWorldShare}
             className="flex-1 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition focus:outline-none"
           >
             ワールド共有

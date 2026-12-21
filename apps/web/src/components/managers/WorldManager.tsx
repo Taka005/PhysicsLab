@@ -11,7 +11,7 @@ const STORAGE_KEY = "saveDataSlots";
 const MAX_SLOT = 5;
 const PRESET_SLOT = 3;
 
-export default function WorldManagerPanel() {
+export default function WorldManager() {
   const engine = useEngine();
   const { exporter } = useCanvasExport();
   const [slots, setSlots] = useState<string[]>([]);

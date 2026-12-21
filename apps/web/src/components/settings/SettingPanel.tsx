@@ -9,9 +9,10 @@ import DataPanel from "./panels/DataPanel";
 type SettingPanelProps = {
   onOpenScriptManager: () => void;
   onOpenWorldManager: () => void;
+  onOpenWorldShare: () => void;
 };
 
-export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }: SettingPanelProps) {
+export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager, onOpenWorldShare }: SettingPanelProps) {
   const [activeTab, setActiveTab] = useState<"display" | "data" | "others">("display");
   const [isApiOnline, setIsApiOnline] = useState(false);
 
@@ -71,7 +72,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager }
         {activeTab === "others" && (
           <>
             {isApiOnline ? (
-              <OtherPanel/>
+              <OtherPanel onOpenWorldShare={onOpenWorldShare}/>
             ) : (
               <div className="flex flex-col gap-2">
                 APIサーバーが停止しているため、利用できません

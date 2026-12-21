@@ -6,7 +6,7 @@ import { Script } from "@/lib/engine";
 import { useScriptState } from "@/hooks/useScriptState";
 import { useScriptErrors } from "@/hooks/useScriptErrors";
 
-export default function ScriptManagerPanel() {
+export default function ScriptManager() {
   const engine = useEngine();
   const { scripts } = useScriptState();
   const { errors } = useScriptErrors();

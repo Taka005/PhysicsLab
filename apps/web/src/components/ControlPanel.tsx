@@ -14,8 +14,9 @@ import { useToolMode } from "@/context/ToolModeContext";
 import ConnectionSettings from "./settings/ConnectionSettings";
 import EditSettings from "./settings/EditSettings";
 import { useEditState } from "@/context/EditContext";
-import ScriptManagerPanel from "./managers/ScriptManager";
-import WorldManagerPanel from "./managers/WorldManager";
+import ScriptManager from "./managers/ScriptManager";
+import WorldManager from "./managers/WorldManager";
+import WorldShare from "./managers/WorldShare";
 
 export default function ControlPanel() {
   const engine = useEngine();
@@ -24,9 +25,11 @@ export default function ControlPanel() {
   const [isSettingOpen, setIsSettingOpen] = useState(false);
   const [isScriptManagerOpen, setIsScriptManagerOpen] = useState(false);
   const [isWorldManagerOpen, setIsWorldManagerOpen] = useState(false);
+  const [isWorldShareOpen, setIsWorldShareOpen] = useState(false);
   const settingNodeRef = useRef<HTMLDivElement>(null);
   const scriptManagerNodeRef = useRef<HTMLDivElement>(null);
   const worldManagerNodeRef = useRef<HTMLDivElement>(null);
+  const worldShareNodeRef = useRef<HTMLDivElement>(null);
   const { mode, setMode } = useToolMode();
 
   if (!engine) return null;
@@ -149,15 +152,15 @@ export default function ControlPanel() {
               ✕
             </button>
           </div>
-          <SettingPanel onOpenScriptManager={() => setIsScriptManagerOpen((prev) => !prev)} onOpenWorldManager={() => setIsWorldManagerOpen((prev) => !prev)} />
+          <SettingPanel onOpenScriptManager={() => setIsScriptManagerOpen((prev) => !prev)} onOpenWorldManager={() => setIsWorldManagerOpen((prev) => !prev)} onOpenWorldShare={() => setIsWorldShareOpen((prev) => !prev)} />
         </div>
       </Draggable>
       )}
       {isScriptManagerOpen && (
-      <Draggable handle=".script-handle" nodeRef={scriptManagerNodeRef} bounds="body">
+      <Draggable handle=".scriptManagerHandle" nodeRef={scriptManagerNodeRef} bounds="body">
         <div ref={scriptManagerNodeRef} className="absolute top-50 right-50 rounded-lg border-white bg-white/80 shadow-xl backdrop-blur-md overflow-hidden z-50 w-[750px] h-[500px] flex flex-col">
           <div className="script-handle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
-            <span>スクリプトの管理</span>
+            <span>スクリプト管理</span>
             <button
               onClick={() => setIsScriptManagerOpen((prev) => !prev)}
               className="cursor-pointer rounded px-2 text-gray-600 hover:bg-gray-200/70 focus:outline-none"
@@ -165,15 +168,15 @@ export default function ControlPanel() {
               ✕
             </button>
           </div>
-          <ScriptManagerPanel/>
+          <ScriptManager/>
         </div>
       </Draggable>
       )}
       {isWorldManagerOpen && (
-      <Draggable handle=".world-handle" nodeRef={worldManagerNodeRef} bounds="body">
+      <Draggable handle=".worldManagerHandle" nodeRef={worldManagerNodeRef} bounds="body">
         <div ref={worldManagerNodeRef} className="absolute top-50 right-120 rounded-lg border-white bg-white/80 shadow-xl backdrop-blur-md overflow-hidden z-50 w-70 flex flex-col">
           <div className="world-handle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
-            <span>ワールドの管理</span>
+            <span>ワールド管理</span>
             <button
               onClick={() => setIsWorldManagerOpen((prev) => !prev)}
               className="cursor-pointer rounded px-2 text-gray-600 hover:bg-gray-200/70 focus:outline-none"
@@ -181,7 +184,23 @@ export default function ControlPanel() {
               ✕
             </button>
           </div>
-          <WorldManagerPanel/>
+          <WorldManager/>
+        </div>
+      </Draggable>
+      )}
+      {isWorldShareOpen && (
+      <Draggable handle=".worldShareHandle" nodeRef={worldShareNodeRef} bounds="body">
+        <div ref={worldShareNodeRef} className="absolute top-50 right-120 rounded-lg border-white bg-white/80 shadow-xl backdrop-blur-md overflow-hidden z-50 w-[750px] h-[500px] flex flex-col">
+          <div className="world-handle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
+            <span>ワールド共有</span>
+            <button
+              onClick={() => setIsWorldShareOpen((prev) => !prev)}
+              className="cursor-pointer rounded px-2 text-gray-600 hover:bg-gray-200/70 focus:outline-none"
+            >
+              ✕
+            </button>
+          </div>
+          <WorldShare/>
         </div>
       </Draggable>
       )}

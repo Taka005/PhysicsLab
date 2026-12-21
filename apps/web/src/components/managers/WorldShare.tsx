@@ -3,7 +3,7 @@
 import { useEngine } from "@/context/EngineContext";
 import { useState } from "react";
 
-export default function WorldSharePanel() {
+export default function WorldShare() {
   const engine = useEngine();
   const [activeTab, setActiveTab] = useState<"everyone" | "mine" | "upload">("everyone");
 
