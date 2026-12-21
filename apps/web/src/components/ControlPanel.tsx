@@ -190,7 +190,7 @@ export default function ControlPanel() {
       )}
       {isWorldShareOpen && (
       <Draggable handle=".worldShareHandle" nodeRef={worldShareNodeRef} bounds="body">
-        <div ref={worldShareNodeRef} className="absolute top-50 right-120 rounded-lg border-white bg-white/80 shadow-xl backdrop-blur-md overflow-hidden z-50 w-[750px] h-[500px] flex flex-col">
+        <div ref={worldShareNodeRef} className="absolute top-50 right-120 rounded-lg border-white bg-white/80 shadow-xl backdrop-blur-md overflow-hidden z-50 w-[550px] h-[500px] flex flex-col">
           <div className="worldShareHandle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
             <span>ワールド共有</span>
             <button

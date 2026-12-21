@@ -42,7 +42,7 @@ export default function WorldShare() {
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
-          投稿
+          アップロード
         </button>
       </div>
       {activeTab === "everyone" && (
