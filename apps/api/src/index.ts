@@ -14,7 +14,7 @@ const app = new Hono()
       },
       credentials: true,
       allowHeaders: ["Content-Type", "Authorization"],
-      allowMethods: ["GET", "POST", "OPTIONS"],
+      allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
     })
   )
   .get("/", (c) => c.json({ status: "ok" }))

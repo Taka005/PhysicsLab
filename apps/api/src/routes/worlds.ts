@@ -2,18 +2,20 @@ import { Hono } from "hono"
 import { db } from "../../db";
 import { users, worlds } from "../../db/schema";
 import { verify } from "hono/jwt";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import z from "zod";
 import { zValidator } from "@hono/zod-validator";
 import { parseDataUrl } from "../lib/parseDataUrl";
 import path from "path";
-import { readFile, unlink, writeFile } from "fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "fs/promises";
 
 export const uploadWorldSchema = z.object({
   title: z.string().trim().min(3).max(100),
   data: z.string().trim().max(10000),
   thumbnail: z.string().regex(/^data:image\/(png);base64,[A-Za-z0-9+/=]+$/)
 });
+
+const uploadDirectory = path.resolve(process.cwd(), "data", "uploads");
 
 export default new Hono()
   .get("/",async (c) => {
@@ -24,8 +26,7 @@ export default new Hono()
         .select()
         .from(worlds)
         .leftJoin(users, eq(worlds.authorId, users.id))
-        .where(eq(worlds.authorId, userId))
-        .limit(1);
+        .where(eq(worlds.authorId, userId));
 
       return c.json(stored);
     }else{
@@ -49,7 +50,7 @@ export default new Hono()
     if(!stored) return c.json({ message: "World not found" }, 404);
 
     const safeName = path.basename(stored.thumbnail);
-    const fullPath = path.join(path.resolve(process.cwd(), "uploads"), safeName);
+    const fullPath = path.join(uploadDirectory, safeName);
 
     try {
       const buffer = await readFile(fullPath);
@@ -97,12 +98,11 @@ export default new Hono()
     const parsed = parseDataUrl(thumbnail);
     if (!parsed) return c.json({ message: "Invalid or oversized image" }, 400);
 
-    const uploadDir = path.resolve(process.cwd(), "uploads");
-
     const worldId = crypto.randomUUID();
 
     const fileName = `${worldId}.png`;
-    const fullPath = path.join(uploadDir, fileName);
+    const fullPath = path.join(uploadDirectory, fileName);
+    await mkdir(uploadDirectory, { recursive: true });
     await writeFile(fullPath, parsed.buffer);
 
     const [created] = await db
@@ -151,13 +151,13 @@ export default new Hono()
 
     const [deleted] = await db
       .delete(worlds)
-      .where(eq(worlds.id, id))
+      .where(and(eq(worlds.id, id), eq(worlds.authorId, userId)))
       .returning();
 
     if (!deleted) return c.json({ message: "World Not found" }, 404);
 
     const safeName = path.basename(deleted.thumbnail);
-    const fullPath = path.join(path.resolve(process.cwd(), "uploads"), safeName);
+    const fullPath = path.join(uploadDirectory, safeName);
 
     try {
       await unlink(fullPath);
@@ -167,5 +167,5 @@ export default new Hono()
       }
     }
 
-    return c.status(204);
+    return c.body(null, 204);
   });
