@@ -240,7 +240,10 @@ export default function WorldManagerPanel() {
             key={index}
             className="group flex items-center min-h-24 font-semibold gap-4 px-3 py-2 rounded-lg text-xs transition-colors bg-gray-50/60 hover:bg-gray-100/70 border border-gray-300"
           >
-            <Thumbnail imageKey={`preset:${index + 1}`} presetNumber={index + 1}/>
+            <img
+              src={`/preset/${index + 1}.png`}
+              className="h-20 w-30 shrink-0 rounded object-cover"
+            />
             <div className="ml-auto flex min-w-0 flex-1 flex-col gap-2 items-center">
               <span className="truncate text-gray-600">
                 プリセット {index + 1}
