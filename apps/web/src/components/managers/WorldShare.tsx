@@ -58,18 +58,14 @@ export default function WorldShare() {
   const [activeTab, setActiveTab] = useState<"everyone" | "mine" | "upload">("everyone");
   const [worlds, setWorlds] = useState<SharedWorld[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [title, setTitle] = useState("");
   const [isUploading, setIsUploading] = useState(false);
-  const [busyWorldId, setBusyWorldId] = useState<string | null>(null);
 
   useEffect(() => {
     if (activeTab === "upload" || (activeTab === "mine" && !user)) return;
 
     let cancelled = false;
     setIsLoading(true);
-    setLoadError(null);
 
     const loadWorlds = async () => {
       try {
@@ -83,9 +79,7 @@ export default function WorldShare() {
         const result: SharedWorld[] = await response.json();
         if (!cancelled) setWorlds(result);
       } catch (error) {
-        if (!cancelled) {
-          setLoadError(error instanceof Error ? error.message : "作品を取得できませんでした");
-        }
+        console.log(error);
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -96,7 +90,7 @@ export default function WorldShare() {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, refreshKey, user]);
+  }, [activeTab, user]);
 
   const handleLoad = (world: SharedWorld) => {
     if (!engine) return;
@@ -151,27 +145,20 @@ export default function WorldShare() {
   };
 
   const handleDelete = async (world: SharedWorld) => {
-    if (busyWorldId) return;
-    if (!window.confirm(`「${world.worlds.title}」を削除しますか？`)) return;
-
-    setBusyWorldId(world.worlds.id);
     try {
       const response = await apiClient.worlds[":id"].$delete(
         { param: { id: world.worlds.id } },
         { headers: await withAuthHeaders() }
       );
+
       if (!response.ok) {
         throw new Error(await getErrorMessage(response));
       }
 
       setWorlds((current) => current.filter((item) => item.worlds.id !== world.worlds.id));
-      toast.success("削除しました");
+      toast.success("作品を削除しました");
     } catch (error) {
-      toast.error("作品の削除に失敗しました", {
-        description: error instanceof Error ? error.message : "不明なエラーが発生しました",
-      });
-    } finally {
-      setBusyWorldId(null);
+      toast.error("作品を削除できませんでした");
     }
   };
 
@@ -220,50 +207,42 @@ export default function WorldShare() {
               この機能はログインをすることで利用できます
             </div>
           ) : isLoading ? (
-            <div className="py-4 text-center text-gray-500">読み込み中...</div>
-          ) : loadError ? (
-            <div className="py-4 text-center text-red-600">
-              <p>{loadError}</p>
-              <button
-                type="button"
-                onClick={() => setRefreshKey((key) => key + 1)}
-                className="mt-2 rounded border border-gray-300 px-3 py-1 text-gray-700 hover:bg-gray-50"
-              >
-                再読み込み
-              </button>
+            <div className="flex flex-1 items-center justify-center text-center text-gray-500">
+              読み込み中...
             </div>
           ) : worlds.length === 0 ? (
-            <div className="py-4 text-center text-gray-500">作品はまだありません</div>
+            <div className="flex flex-1 items-center justify-center text-center text-gray-500">
+              作品はまだありません
+            </div>
           ) : (
-            worlds.map((world) => (
+            worlds.map((item) => (
               <div
-                key={world.worlds.id}
+                key={item.worlds.id}
                 className="flex shrink-0 items-center gap-3 rounded-lg border border-gray-300 bg-gray-50/60 px-3 py-2"
               >
                 <img
                   src={apiClient.worlds[":id"].thumbnail.$url({
-                    param: { id: world.worlds.id },
+                    param: { id: item.worlds.id },
                   }).toString()}
                   className="h-20 w-30 shrink-0 rounded object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold" title={world.worlds.title}>
-                    {world.worlds.title}
+                  <p className="truncate font-semibold" title={item.worlds.title}>
+                    {item.worlds.title}
                   </p>
                   {!isMineTab && (
                     <p className="truncate text-xs text-gray-500">
-                      {world.users?.name ?? "存在しないユーザー"}
+                      {item.users?.name ?? "存在しないユーザー"}
                     </p>
                   )}
                   <p className="text-xs text-gray-500">
-                    {new Date(world.worlds.createdAt).toLocaleDateString()}
+                    {new Date(item.worlds.createdAt).toLocaleDateString()}
                   </p>
                 </div>
                 <div className="flex w-20 shrink-0 flex-col gap-2">
                   <button
                     type="button"
-                    onClick={() => handleLoad(world)}
-                    disabled={busyWorldId === world.worlds.id}
+                    onClick={() => handleLoad(item)}
                     className="w-full rounded-md border border-blue-500 bg-white px-2 py-1 text-blue-500 transition-colors hover:bg-blue-50 disabled:opacity-50"
                   >
                     ロード
@@ -271,8 +250,7 @@ export default function WorldShare() {
                   {isMineTab && (
                     <button
                       type="button"
-                      onClick={() => void handleDelete(world)}
-                      disabled={busyWorldId !== null}
+                      onClick={() => void handleDelete(item)}
                       className="w-full rounded-md border border-red-500 bg-white px-2 py-1 text-red-500 transition-colors hover:bg-red-50 disabled:opacity-50"
                     >
                       削除
@@ -304,11 +282,8 @@ export default function WorldShare() {
                 maxLength={100}
                 required
                 className="rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500"
-                placeholder="3〜100文字"
+                placeholder="3〜100文字で作品名を設定"
               />
-              <p className="text-xs text-gray-500">
-                現在の描画をサムネイルにして投稿します。
-              </p>
               <button
                 type="submit"
                 disabled={isUploading || !exporter}

@@ -93,6 +93,13 @@ export default new Hono()
 
     if (!user) return c.json({ message: "Unauthorized" }, 401);
 
+    const stored = await db
+      .select()
+      .from(worlds)
+      .where(eq(worlds.authorId, userId));
+
+    if(stored.length >= 12) return c.json({ message: "Too many worlds" }, 400);
+
     const { title, thumbnail, data } = c.req.valid("json");
 
     const parsed = parseDataUrl(thumbnail);
