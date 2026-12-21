@@ -3,10 +3,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import {
   apiClient,
+  getAccessToken,
   refreshAccessToken,
   setAccessToken,
   withAuthHeaders,
 } from "@/lib/api";
+
+const ACCESS_TOKEN_REFRESH_INTERVAL = 25 * 60 * 1000;
+const ACCESS_TOKEN_REFRESH_CHECK_INTERVAL = 60 * 1000;
 
 export type ApiUser = {
   id: string;
@@ -89,6 +93,56 @@ export function ApiProvider({ children }: { children: React.ReactNode }) {
       isActive = false;
     };
   }, [refreshApiStatus, refreshAuth]);
+
+  useEffect(() => {
+    if (!user) return;
+
+    let isActive = true;
+    let isRefreshing = false;
+    let lastRefreshAt = Date.now();
+
+    const refresh = async () => {
+      if (
+        !isActive ||
+        isRefreshing ||
+        Date.now() - lastRefreshAt < ACCESS_TOKEN_REFRESH_INTERVAL
+      ) {
+        return;
+      }
+
+      isRefreshing = true;
+      const currentToken = getAccessToken();
+
+      try {
+        await refreshAccessToken();
+        lastRefreshAt = Date.now();
+      } catch (error) {
+        if (isActive && currentToken !== null && getAccessToken() === null) {
+          setUser(null);
+        } else if (isActive) {
+          console.error("アクセストークンの定期更新に失敗しました", error);
+        }
+      } finally {
+        isRefreshing = false;
+      }
+    };
+
+    const intervalId = window.setInterval(() => refresh(),ACCESS_TOKEN_REFRESH_CHECK_INTERVAL);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        refresh();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      isActive = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [user]);
 
   return (
     <ApiContext.Provider
