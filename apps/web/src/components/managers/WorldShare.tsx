@@ -1,7 +1,7 @@
 "use client";
 
 import { useEngine } from "@/context/EngineContext";
-import { apiClient, getAccessToken, withAuthHeaders } from "@/lib/api";
+import { apiClient, getAccessToken, refreshAccessToken, withAuthHeaders } from "@/lib/api";
 import { useEffect, useState } from "react";
 
 type User = {
@@ -21,9 +21,11 @@ export default function WorldShare() {
     let isActive = true;
 
     const loadUser = async () => {
-      if (!getAccessToken()) return;
-
       try {
+        if (!getAccessToken()) {
+          await refreshAccessToken();
+        }
+
         const res = await apiClient.users.me.$get(
           {},
           { headers: await withAuthHeaders() }
@@ -35,7 +37,7 @@ export default function WorldShare() {
           if (isActive) setUserInfo(user);
         }
       }catch{
-        console.log("ログインしていません");
+        if (isActive) setUserInfo(null);
       }
     };
 
@@ -49,7 +51,7 @@ export default function WorldShare() {
   if (!engine) return null;
 
   return (
-    <div className="p-4 flex flex-col gap-3 text-sm">
+    <div className="h-full p-4 flex flex-col gap-3 text-sm">
       <div className="flex border-b border-gray-400">
         <button
           onClick={() => setActiveTab("everyone")}
@@ -83,25 +85,29 @@ export default function WorldShare() {
         </button>
       </div>
       {activeTab === "everyone" && (
-      <div className="flex flex-col gap-2">
+      <div className="flex-1 flex flex-col gap-2">
 
       </div>
       )}
       {activeTab === "mine" && (
-        <div className="flex flex-col gap-2">
-          {!userInfo && (
-          <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
-            この機能はログインをすることで利用できます
-          </div>
+        <div className="flex-1 flex items-center justify-center">
+          {!userInfo ? (
+            <div className="text-center text-gray-500">
+              この機能はログインをすることで利用できます
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2"></div>
           )}
         </div>
       )}
       {activeTab === "upload" && (
-        <div className="flex flex-col gap-2">
-          {!userInfo && (
-          <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
-            この機能はログインをすることで利用できます
-          </div>
+        <div className="flex-1 flex items-center justify-center">
+          {!userInfo ? (
+            <div className="text-center text-gray-500">
+              この機能はログインをすることで利用できます
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2"></div>
           )}
         </div>
       )}
