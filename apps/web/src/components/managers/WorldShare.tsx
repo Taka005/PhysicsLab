@@ -1,12 +1,51 @@
 "use client";
 
 import { useEngine } from "@/context/EngineContext";
-import { useState } from "react";
+import { apiClient, getAccessToken, withAuthHeaders } from "@/lib/api";
+import { useEffect, useState } from "react";
+
+type User = {
+  id: string;
+  name: string | null;
+  avatarUrl: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
 
 export default function WorldShare() {
   const engine = useEngine();
   const [activeTab, setActiveTab] = useState<"everyone" | "mine" | "upload">("everyone");
+  const [userInfo, setUserInfo] = useState<User | null>(null);
 
+  useEffect(() => {
+    let isActive = true;
+
+    const loadUser = async () => {
+      if (!getAccessToken()) return;
+
+      try {
+        const res = await apiClient.users.me.$get(
+          {},
+          { headers: await withAuthHeaders() }
+        );
+
+        if(res.ok){
+          const user = await res.json();
+
+          if (isActive) setUserInfo(user);
+        }
+      }catch{
+        console.log("ログインしていません");
+      }
+    };
+
+    loadUser();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+  
   if (!engine) return null;
 
   return (
@@ -50,12 +89,20 @@ export default function WorldShare() {
       )}
       {activeTab === "mine" && (
         <div className="flex flex-col gap-2">
-
+          {!userInfo && (
+          <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
+            この機能はログインをすることで利用できます
+          </div>
+          )}
         </div>
       )}
       {activeTab === "upload" && (
         <div className="flex flex-col gap-2">
-
+          {!userInfo && (
+          <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
+            この機能はログインをすることで利用できます
+          </div>
+          )}
         </div>
       )}
     </div>

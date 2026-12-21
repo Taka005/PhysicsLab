@@ -169,7 +169,7 @@ return (
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-gray-500 text-xs">
+          <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
             スクリプトを選択するか、新しく作成してください
           </div>
         )}
