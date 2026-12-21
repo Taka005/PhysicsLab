@@ -26,7 +26,7 @@ export default function SettingPanel({ onOpenScriptManager, onOpenWorldManager, 
         setIsApiOnline(false);
       }
     })();
-  });
+  },[]);
 
   return (
     <>

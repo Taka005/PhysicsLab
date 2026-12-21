@@ -159,7 +159,7 @@ export default function ControlPanel() {
       {isScriptManagerOpen && (
       <Draggable handle=".scriptManagerHandle" nodeRef={scriptManagerNodeRef} bounds="body">
         <div ref={scriptManagerNodeRef} className="absolute top-50 right-50 rounded-lg border-white bg-white/80 shadow-xl backdrop-blur-md overflow-hidden z-50 w-[750px] h-[500px] flex flex-col">
-          <div className="script-handle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
+          <div className="scriptManagerHandle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
             <span>スクリプト管理</span>
             <button
               onClick={() => setIsScriptManagerOpen((prev) => !prev)}
@@ -175,7 +175,7 @@ export default function ControlPanel() {
       {isWorldManagerOpen && (
       <Draggable handle=".worldManagerHandle" nodeRef={worldManagerNodeRef} bounds="body">
         <div ref={worldManagerNodeRef} className="absolute top-50 right-120 rounded-lg border-white bg-white/80 shadow-xl backdrop-blur-md overflow-hidden z-50 w-70 flex flex-col">
-          <div className="world-handle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
+          <div className="worldManagerHandle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
             <span>ワールド管理</span>
             <button
               onClick={() => setIsWorldManagerOpen((prev) => !prev)}
@@ -191,7 +191,7 @@ export default function ControlPanel() {
       {isWorldShareOpen && (
       <Draggable handle=".worldShareHandle" nodeRef={worldShareNodeRef} bounds="body">
         <div ref={worldShareNodeRef} className="absolute top-50 right-120 rounded-lg border-white bg-white/80 shadow-xl backdrop-blur-md overflow-hidden z-50 w-[750px] h-[500px] flex flex-col">
-          <div className="world-handle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
+          <div className="worldShareHandle text-gray-700 px-4 py-2 flex justify-between items-center cursor-move text-sm font-semibold border-b border-gray-200/70">
             <span>ワールド共有</span>
             <button
               onClick={() => setIsWorldShareOpen((prev) => !prev)}
