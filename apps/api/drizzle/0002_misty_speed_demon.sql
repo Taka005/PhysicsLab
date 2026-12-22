@@ -1,0 +1,1 @@
+ALTER TABLE `users` RENAME COLUMN "last_world_upload_at" TO "last_upload_at";

@@ -283,35 +283,43 @@ export default function WorldShare() {
         </div>
       )}
       {activeTab === "upload" && (
-        <div className="flex flex-1 items-center justify-center">
+        <div className="flex flex-1 flex-col items-center justify-center">
           {!isAuthenticated ? (
             <div className="text-center text-gray-500">
               この機能はログインをすることで利用できます
             </div>
           ) : (
-            <form onSubmit={handleUpload} className="flex w-full max-w-sm flex-col gap-3">
-              <label htmlFor="shared-world-title" className="font-medium text-gray-700">
-                タイトル
-              </label>
-              <input
-                id="shared-world-title"
-                type="text"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                minLength={3}
-                maxLength={30}
-                required
-                className="rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500"
-                placeholder="3〜30文字でタイトルを設定"
-              />
-              <button
-                type="submit"
-                disabled={isUploading || !exporter}
-                className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isUploading ? "投稿中..." : "投稿する"}
-              </button>
-            </form>
+            <>
+              <form onSubmit={handleUpload} className="flex w-full max-w-sm flex-col gap-3">
+                <label htmlFor="shared-world-title" className="font-medium text-gray-700">
+                  タイトル
+                </label>
+                <input
+                  id="shared-world-title"
+                  type="text"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  minLength={3}
+                  maxLength={30}
+                  required
+                  className="rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500"
+                  placeholder="3〜30文字でタイトルを設定"
+                />
+                <button
+                  type="submit"
+                  disabled={isUploading || !exporter}
+                  className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isUploading ? "投稿中..." : "投稿する"}
+                </button>
+              </form>
+              <div className="text-center text-gray-500 pt-5">
+                投稿は1分に1回することができます
+              </div>
+              <div className="text-center text-gray-500">
+                重複したデータを投稿することはできません
+              </div>
+            </>
           )}
         </div>
       )}

@@ -8,6 +8,20 @@
       "when": 1797748319304,
       "tag": "0000_nostalgic_mesmero",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797899123897,
+      "tag": "0001_flowery_jack_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797899288715,
+      "tag": "0002_misty_speed_demon",
+      "breakpoints": true
     }
   ]
 }

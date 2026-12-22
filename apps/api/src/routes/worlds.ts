@@ -2,12 +2,13 @@ import { Hono } from "hono"
 import { db } from "../../db";
 import { users, worlds } from "../../db/schema";
 import { verify } from "hono/jwt";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 import z from "zod";
 import { zValidator } from "@hono/zod-validator";
 import { parseDataUrl } from "../lib/parseDataUrl";
 import path from "path";
 import { mkdir, readFile, unlink, writeFile } from "fs/promises";
+import { createHash } from "node:crypto";
 
 export const uploadWorldSchema = z.object({
   title: z.string().trim().min(3).max(100),
@@ -16,6 +17,9 @@ export const uploadWorldSchema = z.object({
 });
 
 const uploadDirectory = path.resolve(process.cwd(), "data", "uploads");
+const uploadCooldownMs = 60 * 1000;
+
+class DuplicateWorldDataError extends Error {}
 
 export default new Hono()
   .get("/",async (c) => {
@@ -93,36 +97,118 @@ export default new Hono()
 
     if (!user) return c.json({ message: "Unauthorized" }, 401);
 
+    const now = Date.now();
+    const cooldownRemainingMs = (user.lastUploadAt ?? 0) + uploadCooldownMs - now;
+    if (cooldownRemainingMs > 0) {
+      const retryAfterSeconds = Math.ceil(cooldownRemainingMs / 1000);
+      return c.json(
+        { message: "作品の投稿は1分に1回までです" },
+        429,
+        { "Retry-After": String(retryAfterSeconds) }
+      );
+    }
+
     const stored = await db
       .select()
       .from(worlds)
       .where(eq(worlds.authorId, userId));
 
-    if(stored.length >= 12) return c.json({ message: "Too many worlds" }, 400);
+    if(stored.length >= 12) return c.json({ message: "12個までしか投稿できません" }, 400);
 
     const { title, thumbnail, data } = c.req.valid("json");
 
     const parsed = parseDataUrl(thumbnail);
     if (!parsed) return c.json({ message: "Invalid or oversized image" }, 400);
 
-    const worldId = crypto.randomUUID();
+    const worldId = createHash("sha256").update(data).digest("hex");
+    const [existingWorld] = await db
+      .select({ id: worlds.id })
+      .from(worlds)
+      .where(eq(worlds.id, worldId))
+      .limit(1);
 
-    const fileName = `${worldId}.png`;
+    if (existingWorld) return c.json({ message: "同じワールドデータは既に投稿されています" }, 409);
+
+    const fileName = `${crypto.randomUUID()}.png`;
     const fullPath = path.join(uploadDirectory, fileName);
     await mkdir(uploadDirectory, { recursive: true });
     await writeFile(fullPath, parsed.buffer);
 
-    const [created] = await db
-      .insert(worlds)
-      .values({
-        id: worldId,
-        title: title,
-        data: data,
-        authorId: userId,
-        thumbnail: fileName,
-        createdAt: Date.now()
-      })
-      .returning();
+    let created: typeof worlds.$inferSelect | null;
+    try {
+      created = db.transaction((tx) => {
+        const uploadedAt = Date.now();
+        const updatedUser = tx
+          .update(users)
+          .set({ lastUploadAt: uploadedAt })
+          .where(
+            and(
+              eq(users.id, userId),
+              or(
+                isNull(users.lastUploadAt),
+                lte(users.lastUploadAt, uploadedAt - uploadCooldownMs)
+              )
+            )
+          )
+          .returning({ id: users.id })
+          .get();
+
+        if (!updatedUser) return null;
+
+        const world = tx
+          .insert(worlds)
+          .values({
+            id: worldId,
+            title,
+            data,
+            authorId: userId,
+            thumbnail: fileName,
+            createdAt: uploadedAt
+          })
+          .onConflictDoNothing()
+          .returning()
+          .get();
+
+        if (!world) throw new DuplicateWorldDataError();
+
+        return world;
+      });
+    } catch (error) {
+      try {
+        await unlink(fullPath);
+      } catch (cleanupError) {
+        console.error("Failed to remove thumbnail after upload failure", cleanupError);
+      }
+
+      if (error instanceof DuplicateWorldDataError) {
+        return c.json({ message: "同じワールドデータは既に投稿されています" }, 409);
+      }
+
+      throw error;
+    }
+
+    if (!created) {
+      await unlink(fullPath);
+
+      const [currentUser] = await db
+        .select({ lastWorldUploadAt: users.lastUploadAt })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil(
+          ((currentUser?.lastWorldUploadAt ?? now) + uploadCooldownMs - Date.now()) / 1000
+        )
+      );
+
+      return c.json(
+        { message: "作品の投稿は1分に1回までです" },
+        429,
+        { "Retry-After": String(retryAfterSeconds) }
+      );
+    }
 
     return c.json(created, 201);
   })
