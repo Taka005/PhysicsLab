@@ -85,7 +85,7 @@ export default function WorldShare() {
       }
     };
 
-    void loadWorlds();
+    loadWorlds();
 
     return () => {
       cancelled = true;
@@ -112,16 +112,18 @@ export default function WorldShare() {
     setIsUploading(true);
     try {
       const data = engine.export();
+
       if (data.length > 10000) {
-        throw new Error("ワールドデータがAPIの上限（10000文字）を超えています");
+        throw new Error("ワールドデータが上限の10000文字を超えています");
       }
 
       const image = await exporter();
       if (image.type !== "image/png") {
         throw new Error("サムネイル画像をPNG形式で作成できませんでした");
       }
+
       if (image.size > 3 * 1024 * 1024) {
-        throw new Error("サムネイル画像がAPIの上限（3MB）を超えています");
+        throw new Error("サムネイル画像が上限の3MBを超えています");
       }
 
       const thumbnail = await blobToDataUrl(image);
@@ -129,6 +131,7 @@ export default function WorldShare() {
         { json: { title: title.trim(), data, thumbnail } },
         { headers: await withAuthHeaders() }
       );
+
       if (!response.ok) {
         throw new Error(await getErrorMessage(response));
       }
@@ -250,7 +253,7 @@ export default function WorldShare() {
                   {isMineTab && (
                     <button
                       type="button"
-                      onClick={() => void handleDelete(item)}
+                      onClick={() =>handleDelete(item)}
                       className="w-full rounded-md border border-red-500 bg-white px-2 py-1 text-red-500 transition-colors hover:bg-red-50 disabled:opacity-50"
                     >
                       削除
@@ -271,7 +274,7 @@ export default function WorldShare() {
           ) : (
             <form onSubmit={handleUpload} className="flex w-full max-w-sm flex-col gap-3">
               <label htmlFor="shared-world-title" className="font-medium text-gray-700">
-                作品名
+                タイトル
               </label>
               <input
                 id="shared-world-title"
@@ -279,10 +282,10 @@ export default function WorldShare() {
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 minLength={3}
-                maxLength={100}
+                maxLength={30}
                 required
                 className="rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500"
-                placeholder="3〜100文字で作品名を設定"
+                placeholder="3〜30文字でタイトルを設定"
               />
               <button
                 type="submit"
