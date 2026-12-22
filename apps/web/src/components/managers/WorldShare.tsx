@@ -16,6 +16,7 @@ type SharedWorld = {
   };
   users: {
     name: string | null;
+    avatarUrl: string | null;
   } | null;
 };
 
@@ -204,7 +205,7 @@ export default function WorldShare() {
         </button>
       </div>
       {activeTab !== "upload" && (
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto scrollbar-none">
           {!isAuthenticated && isMineTab ? (
             <div className="flex flex-1 items-center justify-center text-center text-gray-500">
               この機能はログインをすることで利用できます
@@ -218,50 +219,66 @@ export default function WorldShare() {
               作品はまだありません
             </div>
           ) : (
-            worlds.map((item) => (
-              <div
-                key={item.worlds.id}
-                className="flex shrink-0 items-center gap-3 rounded-lg border border-gray-300 bg-gray-50/60 px-3 py-2"
-              >
-                <img
-                  src={apiClient.worlds[":id"].thumbnail.$url({
-                    param: { id: item.worlds.id },
-                  }).toString()}
-                  className="h-20 w-30 shrink-0 rounded object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold" title={item.worlds.title}>
-                    {item.worlds.title}
-                  </p>
-                  {!isMineTab && (
-                    <p className="truncate text-xs text-gray-500">
+            <div className="grid grid-cols-3 items-stretch gap-2">
+              {worlds.map((item) => (
+                <div
+                  key={item.worlds.id}
+                  className="flex min-w-0 flex-col rounded-lg border border-gray-300 bg-gray-50/60 p-2"
+                >
+                  <img
+                    src={apiClient.worlds[":id"].thumbnail.$url({
+                      param: { id: item.worlds.id },
+                    }).toString()}
+                    className="aspect-video w-full shrink-0 rounded object-cover"
+                  />
+                  <div className="mt-2 flex min-w-0 items-center gap-2">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-gray-600">
+                      {item.users?.avatarUrl ? (
+                        <img
+                          src={item.users.avatarUrl}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-5 w-5 fill-current"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.14 0-7.5 2.69-7.5 6v1h15v-1c0-3.31-3.36-6-7.5-6Z" />
+                        </svg>
+                      )}
+                    </div>
+                    <p className="truncate text-xs text-gray-600">
                       {item.users?.name ?? "存在しないユーザー"}
                     </p>
-                  )}
-                  <p className="text-xs text-gray-500">
+                  </div>
+                  <p className="mt-2 truncate font-semibold" title={item.worlds.title}>
+                    {item.worlds.title}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">
                     {new Date(item.worlds.createdAt).toLocaleDateString()}
                   </p>
-                </div>
-                <div className="flex w-20 shrink-0 flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleLoad(item)}
-                    className="w-full rounded-md border border-blue-500 bg-white px-2 py-1 text-blue-500 transition-colors hover:bg-blue-50 disabled:opacity-50"
-                  >
-                    ロード
-                  </button>
-                  {isMineTab && (
+                  <div className="mt-auto flex gap-2 pt-3">
                     <button
                       type="button"
-                      onClick={() =>handleDelete(item)}
-                      className="w-full rounded-md border border-red-500 bg-white px-2 py-1 text-red-500 transition-colors hover:bg-red-50 disabled:opacity-50"
+                      onClick={() => handleLoad(item)}
+                      className="min-w-0 flex-1 rounded-md border border-blue-500 bg-white px-2 py-1 text-blue-500 transition-colors hover:bg-blue-50 disabled:opacity-50"
                     >
-                      削除
+                      ロード
                     </button>
-                  )}
+                    {isMineTab && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item)}
+                        className="min-w-0 flex-1 rounded-md border border-red-500 bg-white px-2 py-1 text-red-500 transition-colors hover:bg-red-50 disabled:opacity-50"
+                      >
+                        削除
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))
+              ))}
+            </div>
           )}
         </div>
       )}
