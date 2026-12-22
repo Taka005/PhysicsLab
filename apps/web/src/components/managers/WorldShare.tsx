@@ -256,7 +256,13 @@ export default function WorldShare() {
                     {item.worlds.title}
                   </p>
                   <p className="mt-1 text-xs text-gray-500">
-                    {new Date(item.worlds.createdAt).toLocaleDateString()}
+                    {new Date(item.worlds.createdAt).toLocaleDateString("ja-JP", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </p>
                   <div className="mt-auto flex gap-2 pt-3">
                     <button
